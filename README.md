@@ -1,110 +1,86 @@
-# qm-erp · 普宁青梅加工厂 ERP
+<p align="center">
+  <img src="docs/images/banner.png" alt="青梅 ERP — 普宁青梅加工厂全链路管理" width="100%">
+</p>
 
-> 面向普宁青梅加工厂的私有化部署 ERP：鲜果收购、批次库存、生产加工与销售追溯，PC 管理端 + 移动收购 H5 + 微信小程序三端同源。
+<p align="center">
+  <img src="https://img.shields.io/badge/Go-1.21+-00ADD8?logo=go&logoColor=white" alt="Go">
+  <img src="https://img.shields.io/badge/Vue-3-42B883?logo=vuedotjs&logoColor=white" alt="Vue 3">
+  <img src="https://img.shields.io/badge/Element_Plus-2-409EFF" alt="Element Plus">
+  <img src="https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/I--2-46%2F49-D9A441" alt="I-2 进度 46/49">
+  <img src="https://img.shields.io/badge/License-MIT-2E7D5B" alt="MIT License">
+</p>
 
-当前已交付 **I-1（基础资料 + 鲜果收购 + 批次库存底座 + 权限审计）**，按 `docs/普宁青梅加工厂ERP_MVP_PRD.md` v1.0（D-01~D-18）实现。项目底座来自自研多端脚手架，保留了统一响应协议、RBAC 权限、三层架构护栏与四端工程约定。
+<p align="center">
+  <b>鲜果收购 · 池与在制品 · 生产工单 · 质量检验 · 批次追溯 · 老板驾驶舱</b><br>
+  面向普宁青梅加工厂的私有化部署 ERP，PC 管理端 + 移动收购 H5 + 微信小程序三端同源。
+</p>
 
 ---
 
-## 界面预览（基座自带页面）
+## 项目状态
 
-| 登录页（品牌可配置） | 用户管理 |
-|---|---|
-| ![登录页面](docs/images/登录页面.png) | ![用户管理](docs/images/用户管理.png) |
+| 迭代 | 交付范围 | 状态 |
+|---|---|---|
+| **I-1 基座与收购** | 基础资料、鲜果收购、收购结算、批次库存、四类审批、老板驾驶舱、权限审计 | ✅ 已完成并归档 |
+| **I-2 池与生产** | 入池/出池、池内作业与异常、配方/工单/BOM/领料/报工、过程质检、不合格处置、梅坯入库与四类出库拦截 | ✅ 核心链路通过真实联调（46/49） |
+| **I-3 成品与销售** | 成品入库、出厂检验、销售发货、追溯报告 | 规划中 |
 
-| 权限管理（RBAC 权限码） | 字典管理（Excel 导入导出） |
-|---|---|
-| ![权限管理](docs/images/权限管理.png) | ![字典管理](docs/images/字典管理.png) |
+> I-2 仍有 3 项增强未纳入本轮：领料超 5% 审批与改选原因、配方版本对比、PC 领料改选批次原因。缺口与证据均如实记录在 [`docs/验收记录-I-2.md`](docs/验收记录-I-2.md)。
 
 ---
 
-## 定位
+## 界面预览
 
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│                    qm-erp 青梅加工 ERP                                 │
-├──────────────┬──────────────┬──────────────────┬───────────────────┤
-│   backend/   │  frontend/   │     mobile/       │     miniapp/       │
-│  Go + Gin    │  Vue3 +      │   Vue3 + Vant     │  uniapp + Vue3     │
-│  GORM        │  Element Plus│   移动端 H5       │  微信小程序         │
-│  三层分层    │  Pinia       │   Pinia           │  Pinia             │
-└──────────────┴──────────────┴──────────────────┴───────────────────┘
-              │                    │                    │
-              └──────────┬─────────┴──────────┬────────┘
-                         ▼
-     统一响应协议 + 统一鉴权(JWT) + RBAC 权限 + 操作日志 + 品牌配置
+![鲜果收购](docs/images/preview-purchase.png)
+
+| 池位看板（一池多批 / 四类预警） | 生产工单（领料 / 报工 / 入库） |
+|---|---|
+| ![池位看板](docs/images/preview-pool-board-crop.png) | ![生产工单](docs/images/preview-work-order.png) |
+
+| 不合格处置（降级 / 报废两级审批） | 登录与品牌配置 |
+|---|---|
+| ![不合格处置](docs/images/preview-quality.png) | ![登录页](docs/images/preview-login.png) |
+
+---
+
+## 核心能力
+
+- **鲜果收购**：过磅开单（净重 = 毛重 − 皮重 − 扣杂）、自动取价与超阈值改价审批、验收生成鲜果批次、离线 `client_uuid` 幂等同步。
+- **收购结算**：同供应商批量结算、防重复结算、审核后付款、部分付款回写、付款凭证附件。
+- **批次库存**：批次台账与流水、冻结/解冻、效期分档、过期自动冻结、盘点审核调整、期初导入。
+- **池与在制品**：一池多批 / 一批多池、翻池/补盐/巡池/清洗、盐度异常单、异常关闭后才可出池、部分/全部出池转梅坯。
+- **生产与配方**：配方版本与保密等级、工单锁版本、BOM 需求展开、FEFO 领料、关键工序报工、出成率与偏差原因。
+- **质量与追溯**：检验项目/方案版本、池检与过程检、自动判定、不合格即冻结、返工/降级/退回/报废处置、批次反查检验记录。
+- **出库拦截**：冻结/待处理、质检不合格、过期、陈化期未到四类拦截，扣减流水可追溯。
+- **驾驶舱与审计**：今日收购、本季汇总、库存概览、待办审批；关键单据动作留痕，操作日志保留不少于 3 年。
+
+---
+
+## 架构
+
+```mermaid
+flowchart TB
+  subgraph Client["客户端"]
+    A["PC 管理端<br/>Vue3 + Element Plus"]
+    B["移动收购 H5<br/>Vue3 + Vant"]
+    C["微信小程序<br/>uniapp + Vue3"]
+  end
+
+  A & B & C --> D["Go + Gin API"]
+  D --> E["JWT 鉴权 · RBAC 权限 · 操作日志 · 数据范围"]
+  E --> F["Controller → Service → Model"]
+  F --> G[("SQLite WAL / MySQL")]
+  F --> H["附件 · Excel 导入导出 · 品牌配置"]
 ```
 
-四个端共享同一套**协议与工程铁律**，由护栏（guard + ESLint）强制：
+四个端共享同一套协议与工程铁律，由护栏（Go guard + ESLint）强制：
 
 - **统一响应**：`{code, message, data}`，分页 `{list, total, page, page_size}`。
 - **统一鉴权**：JWT（`Authorization: Bearer <token>`），401/403 由前端拦截器统一处理。
-- **RBAC 权限**：用户-角色-权限三级模型，受保护路由挂 `PermissionRequired("<资源>:<动作>")`。
-- **操作日志**：`OperationLogger` 中间件自动记录受保护路由的操作与登录日志。
-- **多端统一**：状态管理一律 `stores/`、路径别名 `@` → `src/`、字段 JSON tag 用 snake_case。
-- **架构护栏**：后端 `internal/guard/` 与根 `eslint.config.js` 把铁律编译成「违反即测试/Lint 失败」的静态检查。
-
----
-
-## 目录结构
-
-```
-qm-erp/
-├── Makefile                 # 统一命令入口（test/lint/smoke/gen/init/dev/package）
-├── deps.yaml                # 依赖登记表（新增依赖 MUST 在此登记，guard 双向校验）
-├── AGENTS.md                # 跨端 AI 开发宪法（通用铁律）
-├── eslint.config.js         # 跨端共享 ESLint 护栏（四端共用同一份）
-├── eslint-rules/            # 自定义 ESLint 规则（menu-group.js 菜单归组检查）
-├── contracts/               # openapi.yaml 接口契约（字段/响应形状唯一真相）
-├── scripts/                 # init.sh 一键初始化 / package.sh 多平台打包
-├── docs/                    # 规范文档 + images/（界面截图）
-│   ├── map.md               # 代码导航地图（哪类代码在哪个文件，先读它）
-│   ├── API协议.md / 鉴权与权限.md / 后端分层规范.md
-│   ├── 代码规范.md / 目录结构约定.md / 配置体系.md / 依赖管理.md
-│   └── images/              # README 界面截图
-├── openspec/                # OpenSpec 变更记录（changes + specs）
-│
-├── backend/                 # Go 后端（controller → service → model 三层）
-│   ├── main.go              # 入口：DB → Gin → 路由 → 启动
-│   ├── config/              # 配置（默认值 → YAML → 环境变量）
-│   ├── database/            # SQLite(WAL)/MySQL 双驱动 + AutoMigrate + 幂等基础数据
-│   ├── models/              # 数据模型（内嵌 BaseModel）
-│   ├── middleware/          # JWT / CORS / 操作日志 / RBAC 权限
-│   ├── services/            # 业务逻辑层
-│   ├── controllers/         # 控制器层（校验 + 调 service + 组装响应）
-│   ├── router/              # 路由接线（router.go）+ 前端产物托管（serve.go）
-│   ├── utils/               # 统一响应 / JWT / 微信登录 等
-│   ├── static/              # 品牌静态资源（logo / favicon / 登录背景图）
-│   ├── _example/            # 新模块「黄金路径」唯一范例（含前端 api.js/index.vue）
-│   ├── internal/guard/      # 架构护栏测试（分层/RBAC/依赖登记等）
-│   ├── scripts/             # gen-module.sh 生成器 / pluralize.sh 复数 / smoke.sh 冒烟
-│   └── CLAUDE.md            # 后端域宪法
-│
-├── frontend/                # Web 前端（Vue3 + Element Plus + Pinia）
-│   └── src/
-│       ├── api/index.js     # API 定义
-│       ├── layout/          # Layout.vue（两级分组菜单 + 权限过滤）
-│       ├── router/          # 两级菜单路由（分组 + 叶子，经 menu-group 护栏强制）
-│       ├── stores/          # Pinia 状态（统一 stores/）
-│       ├── utils/           # request.js 请求封装（401/403 统一拦截）
-│       ├── views/           # Login.vue / ErrorPage.vue + system/ 五件套
-│       └── CLAUDE.md        # 前端域宪法
-│
-├── mobile/                  # 移动端 H5（Vue3 + Vant + Pinia，端口 5174）
-│   └── src/
-│       ├── api/  components/  router/  stores/  utils/
-│       └── views/           # Login.vue / Home.vue / Mine.vue
-│
-└── miniapp/                 # 微信小程序端（uniapp + Vue3 + Pinia）
-    └── src/
-        ├── api/             # API 定义
-        ├── pages/           # 页面（pages.json 注册，login/ + index/）
-        ├── stores/          # Pinia 状态（统一 stores/）
-        ├── utils/           # request 封装（uni.request，禁裸调）
-        └── manifest.json / pages.json
-```
-
-> 目录是**规范约的容器**，具体每个目录放什么、照着谁写，见 [`docs/map.md`](docs/map.md) 与 [`AGENTS.md`](AGENTS.md)。
+- **RBAC**：用户—角色—权限三级模型，受保护路由挂 `PermissionRequired("<资源>:<动作>")`。
+- **多端统一**：状态管理固定 `stores/`、路径别名 `@` → `src/`、JSON tag 使用 snake_case。
+- **架构护栏**：分层、响应协议、权限注册、依赖登记、菜单归组、关联字段选择器均编译为会失败的检查。
 
 ---
 
@@ -112,161 +88,102 @@ qm-erp/
 
 | 层 | 技术 |
 |---|---|
-| 后端 | Go 1.21+ / Gin / GORM / SQLite（纯 Go，WAL）+ MySQL 双驱动 / JWT / bcrypt / yaml / excelize（Excel 导入导出） |
-| 前端 | Vue3 / Vite / Element Plus / Pinia / Vue Router / axios / dayjs |
-| 移动端 | Vue3 / Vite / Vant / Pinia / Vue Router / axios |
-| 小程序端 | uniapp（@dcloudio CLI）/ Vue3 / Pinia / uni-mp-weixin，目标 mp-weixin |
+| 后端 | Go 1.21+ / Gin / GORM / SQLite（纯 Go，WAL）+ MySQL / JWT / bcrypt / excelize |
+| 前端 | Vue 3 / Vite / Element Plus / Pinia / Vue Router / axios / dayjs |
+| 移动端 | Vue 3 / Vite / Vant / Pinia / Vue Router / axios |
+| 小程序 | uniapp（@dcloudio CLI）/ Vue 3 / Pinia / uni-mp-weixin |
 
-依赖清单的唯一真相见 [`deps.yaml`](deps.yaml)，新依赖 MUST 登记并附理由。
-
----
-
-## 快速启动
-
-### 环境要求
-
-| 工具 | 版本要求 |
-|------|---------|
-| Go | >= 1.21 |
-| Node.js | >= 18.0 |
-| npm | >= 9.0 |
-
-### 第一步：启动后端
-
-```bash
-cd backend
-go mod tidy
-go run main.go        # 或根目录 make dev-backend
-```
-
-默认监听 `http://localhost:8080`，启动即自动迁移建表并幂等初始化基础数据，输出默认管理员账号 `admin / admin123`（角色：超级管理员）。非管理员演示账号可自行在用户管理中创建「普通用户」角色。
-
-### 第二步：启动 Web 前端
-
-```bash
-cd frontend
-npm install
-npm run dev           # 或根目录 make dev-frontend
-```
-
-访问 http://localhost:5173 ，使用 `admin / admin123` 登录。dev 已代理 `/api`、`/static` 到后端 8080。
-
-### 第三步（可选）：启动移动端 H5
-
-```bash
-cd mobile
-npm install
-npm run dev
-```
-
-访问 http://localhost:5174 。后端地址由 `mobile/.env` 的 `VITE_API_BASE` 决定（默认 `http://localhost:8080`）。
-
-### 第四步（可选）：启动微信小程序端
-
-```bash
-cd miniapp
-npm install
-npm run dev:mp-weixin
-```
-
-构建产物在 `miniapp/dist/dev/mp-weixin/`，用微信开发者工具导入该目录预览。需在 `miniapp/src/manifest.json` 填入小程序 `mp-weixin.appid`，并在 `miniapp/.env` 配 `VITE_API_BASE`（真机联调须为后端 HTTPS 域名，且在小程序后台配置 request 合法域名）。小程序微信登录（`/api/auth/mp-login`）需在 `backend/config.yaml` 的 `wechat` 段填 `app_id`/`secret`，未配置不影响基座启动。
+依赖清单的唯一真相见 [`deps.yaml`](deps.yaml)。新增依赖必须登记并附理由，否则 `make test` 失败。
 
 ---
 
-## 统一命令入口
+## 快速开始
 
-根目录 `Makefile` 收编所有零散脚本，AI 与人都只记 `make <target>`：
-
-```bash
-make test              # 后端全部测试（含 internal/guard 架构护栏）
-make lint              # go vet + 四端 ESLint（含 menu-group 菜单归组规则）
-make smoke             # 基座冒烟：构建 → 启动 → 登录 → 受保护路由 → 数据权限断言
-make smoke-purchase    # 收购链路冒烟：开单 → 验收 → 批次 → 盘点 → 查验导出
-make smoke-approvals   # 审批闭环冒烟：价格/质检/大额/结算审核、越权、附件、驾驶舱、日志保留
-make uat-i1            # UAT-01 演练：200 单开单/验收、查验导出、结算对账、审计留痕
-make smoke-mobile      # 移动端页面、工作台配置与权限码校验
-make gen name=<模块> [group=<分组>]   # 从 _example/ 生成新业务模块完整骨架
-make init name=<项目> [module=...] [db_name=...] [issuer=...] [app_name=...] [port=...]  # 一键初始化新项目
-make package [TARGET=--linux | --windows]   # 多平台部署包（默认本地平台）
-make dev               # 并行启动后端 + 前端（Ctrl-C 同时退出）
-make dev-mp / build-mp # 小程序 dev / 构建 mp-weixin 产物
-```
-
----
-
-## 内置能力
-
-系统管理五件套开箱即用（可作为参照实现运行，但新增模块请照 `_example/` 范例）：
-
-- **用户管理**：CRUD、启用/禁用、密码重置、分配角色。
-- **角色管理**：CRUD、按角色配置权限（授权后权限码幂等落库）。
-- **权限管理**：CRUD、权限码 `{资源:动作}`（复数资源，如 `users:view`）；初始化按 `code` 幂等补齐，新模块权限自动纳入既有库。
-- **字典管理**：字典类型 + 字典项维护，支持 **Excel 导入 / 导出 / 下载模板**（excelize）。
-- **操作日志**：操作日志 + 登录日志查询；操作日志保留不少于 3 年，不提供清空入口（清空路由已移除）。
-
-其他横切能力：
-
-- **品牌可配置**：`config.yaml` 的 `app` 段（name/subtitle/logo/favicon/login_bg/login_bg_mobile/footer）驱动四端登录页、标题与页脚；静态资源放 `backend/static/`，经 `/api/system/info` 下发。
-- **三层配置**：默认值 → YAML → 环境变量，逐层覆盖。
-- **单进程部署**：`frontend build` 产物拷入 `backend/dist/`、移动端 H5 拷入 `backend/dist-mobile/`，后端自动托管并 SPA 回退（桌面 `/`、移动 `/m/`），无需独立静态服务器。
-
----
-
-## 工程护栏（改了代码怎么证明没坏）
-
-基座把架构约定「编译」成了会失败的检查，靠 CI 变红而不是靠 code review：
-
-- **分层与协议护栏**（`backend/internal/guard/`，`make test` 强制）：三层职责不得互相越界、响应 MUST 走 `utils/response`、受保护路由的权限码 MUST 已注册进 `initBaseData`（否则非管理员将 403 且界面无法自救）、模型 MUST 内嵌 `BaseModel` 等。
-- **依赖登记护栏**：`deps.yaml` 登记表与 `go.mod` / 各端 `package.json` 双向校验——漏登记或僵尸条目都让 `make test` 失败。
-- **前端护栏**（根 `eslint.config.js`，`make lint` 强制）：禁止直接 `import axios`（必须走 `@/utils/request`）、状态管理目录禁止 `store/` 单数、`miniapp` 禁止裸调 `uni.request`、菜单 MUST 归入两级分组（`eslint-rules/menu-group.js`）。
-- **冒烟**（`make smoke`）：真实起服务走一遍 登录 → 受保护路由 → 断言，防启动即崩。
-
----
-
-## 当前迭代与验证
-
-I-1 交付范围（规格真源 `openspec/changes/mvp-i1-foundation-purchase/`）：
-
-- **基础资料**：物料、供应商/农户、客户、仓库/库位、腌制池、收购价格表、工序模板、历史批次映射。
-- **鲜果收购**：过磅开单（净重=毛重-皮重-扣杂）、自动取价与超阈值改价待审、验收生成鲜果批次与入库流水、离线 `client_uuid` 幂等同步。
-- **收购结算**：同供应商批量结算、防重复结算、审核通过后付款、部分付款回写、付款凭证附件。
-- **批次库存**：批次台账与流水、冻结/解冻、效期分档、过期批次启动自动冻结、盘点审核调整、期初导入。
-- **权限审计**：12 个业务角色矩阵、仓库数据范围、关键单据动作留痕。
-
-I-1 补齐（规格真源 `openspec/changes/i1-gap-closure/`）：
-
-- **老板驾驶舱**：今日收购、本季汇总、库存概览、待审价格/大额/结算待办；I-2/I-3 指标明确占位。
-- **四类审批**：价格表、质检验收、大额净重、结算审核；制单人与审核人分离，动作写审计。
-- **附件与供应商评估**：供应商资质、评估记录、结算付款凭证；附件按归属对象动态鉴权。
-- **合规护栏**：拒收必须填处置方式，过期批次自动冻结且禁止解冻，操作日志不可清空。
-
-验收证据见 [`docs/验收记录-I-1.md`](docs/验收记录-I-1.md) 与 [`docs/验收截图-i1-gap-closure/`](docs/验收截图-i1-gap-closure/)；客户端构建与冒烟命令见上一节。
-
-I-2 池与生产（规格真源 `openspec/changes/i2-pool-production/`）：
-
-- **池与在制品**：一池多批/一批多池、翻池/补盐/巡池/清洗、盐度异常单、异常关闭后才可出池、部分/全部出池并生成梅坯批。
-- **配方与工单**：配方版本与保密等级、工单锁版本、BOM 需求展开、FEFO 领料、关键工序报工、出成率与偏差原因。
-- **过程质检**：检验项目/方案版本、池检与过程检、必检项判定、不合格即冻结、返工/降级/退回/报废处置。
-- **梅坯入库与拦截**：池出池/工单产出入库、辅料供应商批号必填、冻结/不合格/过期/陈化期四类出库拦截。
-
-I-2 验收证据见 [`docs/验收记录-I-2.md`](docs/验收记录-I-2.md) 与 [`docs/验收截图-i2-pool-production/`](docs/验收截图-i2-pool-production/)；自动化命令 `make uat-i2`、`make smoke-i2`。
-
-## 如何新增业务模块
+**环境要求**：Go ≥ 1.21、Node.js ≥ 18、npm ≥ 9。
 
 ```bash
-make gen name=asset                       # 自建分组（URL /assets）
-make gen name=asset_categories group=asset # 注入已有分组（URL /asset/asset_categories）
+# 1. 安装依赖
+cd backend && go mod tidy && cd ..
+cd frontend && npm install && cd ..
+
+# 2. 同时启动后端与前端
+make dev
 ```
 
-从唯一范例 `backend/_example/` 生成全套骨架并自动接线：
+访问 `http://localhost:5173`，默认账号 `admin / admin123`。
 
-- 后端：`models/<name>.go` + `services/<name>_service.go` + `controllers/<name>.go`
-- 路由注入：`router.go`（`【gen:routes】`）、`database.go` AutoMigrate（`【gen:migrate】`）与权限码（`【gen:permissions】`）
-- 前端：`views/<name>/index.vue` + `api/index.js` + `router/index.js` 分组菜单路由
+| 服务 | 默认地址 |
+|---|---|
+| 后端 API | `http://localhost:8080` |
+| PC 管理端 | `http://localhost:5173` |
+| 移动端 H5（可选） | `http://localhost:5174` |
+| 微信小程序（可选） | `miniapp/dist/dev/mp-weixin/` |
 
-生成的文件带 `// TODO: 业务逻辑` 锚点，填充即可；路由路径与权限码前缀统一用**资源复数**（规则单一真相 `backend/scripts/pluralize.sh`）。
+移动端与小程序启动方式：
 
-> 详细约定与命名规范见 [`docs/map.md`](docs/map.md)、`AGENTS.md` 及 `backend/CLAUDE.md`、`frontend/CLAUDE.md`。
+```bash
+cd mobile && npm install && npm run dev
+cd miniapp && npm install && npm run dev:mp-weixin
+```
+
+小程序真机联调需在 `miniapp/src/manifest.json` 填入 `mp-weixin.appid`，并在小程序后台配置后端 HTTPS 域名；微信登录需在 `backend/config.yaml` 的 `wechat` 段配置 `app_id` / `secret`。
+
+---
+
+## 验证
+
+```bash
+make test              # 后端测试 + internal/guard 架构护栏
+make lint              # go vet + 四端 ESLint
+make smoke             # 基座冒烟：启动 → 登录 → 受保护路由 → 数据权限
+make smoke-purchase    # 收购链路：开单 → 验收 → 批次 → 盘点 → 导出
+make smoke-approvals   # 审批闭环：价格/质检/大额/结算、越权、附件、驾驶舱
+make uat-i1            # UAT-01：200 单开单/验收、结算对账、审计留痕
+make smoke-i2          # I-2：入池 → 池检 → 异常拦截 → 出池 → 工单 → 领料 → 报工 → 入库
+make uat-i2            # I-2：一池多批 / 一批多池占比与出池追溯
+make smoke-mobile      # 移动端页面、工作台配置与权限码
+```
+
+2026-12-09 最近一次结果：`go test ./...`、`make lint`、PC/移动端构建、I-1 回归、`uat-i2`、`smoke-i2` 全部通过。验收证据：
+
+- [`docs/验收记录-I-1.md`](docs/验收记录-I-1.md) · [`docs/验收截图-i1-gap-closure/`](docs/验收截图-i1-gap-closure/)
+- [`docs/验收记录-I-2.md`](docs/验收记录-I-2.md) · [`docs/验收截图-i2-pool-production/`](docs/验收截图-i2-pool-production/)
+
+---
+
+## 目录结构
+
+```text
+qm-erp/
+├── backend/                 # Go + Gin + GORM，Controller → Service → Model
+│   ├── _example/            # 新模块黄金路径唯一范例
+│   ├── internal/guard/      # 架构护栏测试
+│   └── static/              # 品牌 logo / favicon / 登录背景
+├── frontend/                # Vue3 + Element Plus PC 管理端
+├── mobile/                  # Vue3 + Vant 移动收购 H5
+├── miniapp/                 # uniapp 微信小程序
+├── contracts/openapi.yaml   # 接口契约（字段与响应形状唯一真相）
+├── docs/                    # 规范文档、验收记录、截图、代码导航
+├── openspec/                # 规格驱动变更记录（changes + specs）
+├── deps.yaml                # 依赖登记表
+├── eslint.config.js         # 四端共享 ESLint 护栏
+└── Makefile                 # 统一命令入口
+```
+
+具体到「哪类代码在哪个文件」，先读 [`docs/map.md`](docs/map.md)。
+
+---
+
+## 新增业务模块
+
+```bash
+make gen name=asset                         # 自建分组，URL /assets
+make gen name=asset_categories group=asset  # 注入已有分组，URL /asset/asset_categories
+```
+
+生成器从 `backend/_example/` 产出后端三层骨架、路由/AutoMigrate/权限码接线，以及前端页面、API 与两级分组菜单。生成文件带 `// TODO: 业务逻辑` 锚点，填充即可。
+
+> 新增模块禁止照抄 `views/system/` 五件套；唯一范例是 `backend/_example/`。详细约定见 [`AGENTS.md`](AGENTS.md)、[`backend/CLAUDE.md`](backend/CLAUDE.md)、[`frontend/CLAUDE.md`](frontend/CLAUDE.md)。
 
 ---
 
@@ -274,12 +191,13 @@ make gen name=asset_categories group=asset # 注入已有分组（URL /asset/ass
 
 | 想知道什么 | 读哪里 |
 |---|---|
-| 多端统一铁律、依赖登记、验证入口 | [`AGENTS.md`](AGENTS.md)（跨端宪法） |
+| 多端统一铁律、依赖登记、验证入口 | [`AGENTS.md`](AGENTS.md) |
 | 后端分层 / RBAC 接线 / 数据库约定 | [`backend/CLAUDE.md`](backend/CLAUDE.md) |
 | 前端请求封装 / 菜单结构 / 命名 | [`frontend/CLAUDE.md`](frontend/CLAUDE.md) |
-| 代码导航地图、新模块命名约定 | [`docs/map.md`](docs/map.md) |
-| 接口契约（字段/响应形状唯一真相） | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
-| 协议 / 鉴权 / 规范 / 配置 / 依赖 | `docs/API协议.md`、`docs/鉴权与权限.md`、`docs/代码规范.md`、`docs/后端分层规范.md`、`docs/目录结构约定.md`、`docs/配置体系.md`、`docs/依赖管理.md` |
+| 代码导航地图、新模块命名 | [`docs/map.md`](docs/map.md) |
+| 接口契约 | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
+| 协议 / 鉴权 / 配置 / 依赖 | `docs/API协议.md`、`docs/鉴权与权限.md`、`docs/配置体系.md`、`docs/依赖管理.md` |
+| I-2 规格与设计 | [`openspec/changes/i2-pool-production/`](openspec/changes/i2-pool-production/) |
 
 ---
 
