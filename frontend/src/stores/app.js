@@ -7,10 +7,10 @@ import {
   extractDominantColor,
 } from '@/utils/colorExtract'
 
-// BRAND_CACHE_VERSION 缓存结构版本。deriveThemeVars 的输出结构或算法变化时 +1，
-// 让老缓存整体失效——design D5 只覆盖了「换 logo 自动失效」，管不到基座升级后
-// 旧缓存把旧算法算出的色值钉死在本地。
-const BRAND_CACHE_VERSION = 'v1'
+// BRAND_CACHE_VERSION 缓存结构版本。deriveThemeVars 的输出结构或算法变化、
+// 或同路径 logo 资源被替换时 +1，让老缓存整体失效。
+// v2：替换为青梅品牌 Logo（logo.png 路径未变，仅换内容）。
+const BRAND_CACHE_VERSION = 'v2'
 
 // brandCacheKey 把 logo URL 编进缓存 key：换 logo 文件名即自动失效重算（design D5）。
 function brandCacheKey(logoUrl) {
@@ -141,6 +141,12 @@ export const useAppStore = defineStore('app', {
           const { name, subtitle, logo, favicon, footer, login_bg, login_bg_mobile } = res.data
           this.setSystemName(name || 'Base Admin')
           this.setSubtitle(subtitle || '')
+          // 路由守卫只会在跳转时拼标题；首次加载时名称还没拉回来，这里补一次，
+          // 让浏览器标签页也立即显示真实品牌名，而不是 index.html 的占位。
+          const pageTitle = document.title.split(' - ')[0]
+          const displayName = name || 'Base Admin'
+          document.title =
+            pageTitle && pageTitle !== 'Base Admin' ? `${pageTitle} - ${displayName}` : displayName
           this.setLogo(logo || '')
           this.setFooter(footer || '')
           this.setLoginBg(login_bg || '')

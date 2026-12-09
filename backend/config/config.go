@@ -93,8 +93,8 @@ func init() {
 	// 先设置默认值
 	GlobalConfig = Config{
 		App: AppConfig{
-			Name:          "",
-			Subtitle:      "",
+			Name:          "青梅加工 ERP",
+			Subtitle:      "普宁青梅加工厂",
 			Footer:        "",
 			Logo:          "logo.png",
 			Favicon:       "",
