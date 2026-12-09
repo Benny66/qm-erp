@@ -106,11 +106,13 @@ func ApprovePurchasePrice(c *gin.Context) {
 	if !ok {
 		return
 	}
-	uid, _ := masterOperator(c)
-	if err := services.ApprovePurchasePrice(id, uid); err != nil {
+	uid, name := masterOperator(c)
+	if err := services.ApprovePurchasePriceAs(id, uid, masterIsAdmin(c)); err != nil {
 		utils.Fail(c, 400, err.Error())
 		return
 	}
+	_ = services.RecordAudit("purchase_price", id, "", "审核生效",
+		services.ChangeOperator{ID: uid, Name: name, IP: c.ClientIP()})
 	utils.Success(c, gin.H{"id": id})
 }
 

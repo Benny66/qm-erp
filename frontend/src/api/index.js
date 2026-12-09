@@ -68,10 +68,15 @@ export const importDictItems = (id, formData) => request.post(`/dict/types/${id}
 // ==================== 日志管理 ====================
 export const getOperationLogList = (params) => request.get('/logs/operation', { params })
 export const getLoginLogList = (params) => request.get('/logs/login', { params })
-export const clearOperationLog = () => request.delete('/logs/operation')
 
 // ==================== 系统信息 ====================
 export const getSystemInfo = () => request.get('/system/info')
+
+// ==================== 附件 ====================
+// 附件按 owner_type + owner_id 挂在业务对象上；上传/下载权限由后端按归属类型校验。
+export const getAttachments = (params) => request.get('/attachments', { params })
+export const uploadAttachment = (formData) => request.post('/attachments', formData)
+export const downloadAttachment = (id) => request.get(`/attachments/${id}`, { responseType: 'blob' })
 
 // ==================== I-1 基础资料 ====================
 // 物料
@@ -96,6 +101,8 @@ export const deleteSupplier = (id) => request.delete(`/suppliers/${id}`)
 export const setSupplierStatus = (id, data) => request.put(`/suppliers/${id}/status`, data)
 export const getSupplierTemplate = () => request.get('/suppliers/import-template', { responseType: 'blob' })
 export const importSuppliers = (formData) => request.post('/suppliers/import', formData)
+export const getSupplierEvaluations = (supplierId) => request.get(`/suppliers/${supplierId}/evaluations`)
+export const createSupplierEvaluation = (supplierId, data) => request.post(`/suppliers/${supplierId}/evaluations`, data)
 
 // 客户
 export const getCustomerList = (params) => request.get('/customers', { params })
@@ -164,6 +171,7 @@ export const getReceipt = (id) => request.get(`/purchase-receipts/${id}`)
 export const createReceipt = (data) => request.post('/purchase-receipts', data)
 export const updateReceipt = (id, data) => request.put(`/purchase-receipts/${id}`, data)
 export const inspectReceipt = (id, data) => request.put(`/purchase-receipts/${id}/inspect`, data)
+export const approveLargeWeight = (id, data) => request.put(`/purchase-receipts/${id}/approve-weight`, data)
 export const voidReceipt = (id, data) => request.put(`/purchase-receipts/${id}/void`, data)
 export const syncReceipts = (items) => request.post('/purchase-receipts/sync', { items })
 export const exportInspection = (params) =>
@@ -173,7 +181,11 @@ export const exportInspection = (params) =>
 export const getSettlementList = (params) => request.get('/settlements', { params })
 export const getSettlement = (id) => request.get(`/settlements/${id}`)
 export const createSettlement = (data) => request.post('/settlements', data)
+export const auditSettlement = (id, data) => request.put(`/settlements/${id}/audit`, data)
 export const addSettlementPayment = (id, data) => request.put(`/settlements/${id}/payments`, data)
+
+// ===== 驾驶舱 =====
+export const getCockpit = () => request.get('/dashboard/cockpit')
 
 // ===== 报表 =====
 export const getPurchaseDaily = (params) => request.get('/reports/purchase/daily', { params })

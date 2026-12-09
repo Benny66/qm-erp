@@ -8,8 +8,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// GetDashboardCockpit 老板驾驶舱（I-1 可用指标）。
+func GetDashboardCockpit(c *gin.Context) {
+	utils.Success(c, services.BuildCockpit(time.Now()))
+}
+
 // GetDashboardSummary 工作台今日统计（移动端登录后的落地页用）。
-//
 // 只做鉴权与响应封装，取数全在 services.GetTodaySummary（guard 禁止 controller 碰 GORM）。
 // 不接权限码：这是「登录即可看的自己系统概览」，不含跨部门的敏感明细；
 // 需要更细口径的业务统计，应由业务模块自己的接口提供。

@@ -55,15 +55,32 @@
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="大额" width="90">
+          <template #default="{ row }">
+            <el-tag v-if="row.large_weight_pending" type="warning" size="small">待审</el-tag>
+            <el-tag v-else-if="row.large_weight_approved_at" type="success" size="small">已审</el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column prop="settle_status" label="结算" width="90" />
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="280" fixed="right">
           <template #default="{ row }">
             <el-button size="small" @click="openDetail(row)">详情</el-button>
+            <el-button
+              v-if="row.large_weight_pending"
+              v-permission="'purchase_receipts:audit'"
+              size="small"
+              type="warning"
+              @click="handleApproveWeight(row)"
+            >
+              大额审核
+            </el-button>
             <el-button
               v-if="row.status === '已过磅'"
               v-permission="'purchase_receipts:audit'"
               size="small"
               type="primary"
+              :disabled="row.large_weight_pending"
               @click="openInspect(row)"
             >
               验收
@@ -113,6 +130,9 @@
           <el-descriptions-item label="取价来源">{{ current.price_source }}</el-descriptions-item>
           <el-descriptions-item label="偏离度">{{ current.deviation_ratio }}%</el-descriptions-item>
           <el-descriptions-item label="改价待审">{{ current.price_pending_approval ? '是' : '否' }}</el-descriptions-item>
+          <el-descriptions-item label="大额待审">{{ current.large_weight_pending ? '是' : '否' }}</el-descriptions-item>
+          <el-descriptions-item label="大额审核人">{{ current.large_weight_approved_by_name || current.large_weight_approved_by || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="大额审核时间">{{ formatTime(current.large_weight_approved_at) }}</el-descriptions-item>
           <el-descriptions-item label="结算方式">{{ current.settle_type }}</el-descriptions-item>
           <el-descriptions-item label="结算状态">{{ current.settle_status }}</el-descriptions-item>
           <el-descriptions-item label="验收结论">{{ current.conclusion }}</el-descriptions-item>
@@ -124,11 +144,23 @@
         <div v-if="current.price_pending_approval" class="hint warn">
           该单存在超阈值改价，验收需管理员审批放行。
         </div>
+        <div v-if="current.large_weight_pending" class="hint warn">
+          该单净重超过大额阈值，需主管审核净重后才能验收。
+        </div>
         <div class="drawer-actions">
+          <el-button
+            v-if="current.large_weight_pending"
+            v-permission="'purchase_receipts:audit'"
+            type="warning"
+            @click="handleApproveWeight(current)"
+          >
+            大额审核
+          </el-button>
           <el-button
             v-if="current.status === '已过磅'"
             v-permission="'purchase_receipts:audit'"
             type="primary"
+            :disabled="current.large_weight_pending"
             @click="openInspect(current)"
           >
             验收
@@ -171,8 +203,8 @@
           <el-form-item label="拒收原因" required>
             <el-input v-model="inspectForm.reject_reason" type="textarea" :rows="2" />
           </el-form-item>
-          <el-form-item label="处置方式">
-            <el-input v-model="inspectForm.disposal" placeholder="如 退回农户" />
+          <el-form-item label="处置方式" required>
+            <el-input v-model="inspectForm.disposal" placeholder="如 退回农户、转不合格品隔离" />
           </el-form-item>
         </template>
         <el-form-item label="质检备注">
@@ -193,7 +225,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { usePagedList } from '@/composables/usePagedList'
 import { saveResponseFile } from '@/utils/file'
 import {
-  getReceiptList, getReceipt, inspectReceipt, voidReceipt, exportInspection,
+  getReceiptList, getReceipt, inspectReceipt, voidReceipt, exportInspection, approveLargeWeight,
   getSupplierOptions, getWarehouseOptions,
 } from '@/api'
 
@@ -250,6 +282,10 @@ async function openDetail(row) {
 }
 
 function openInspect(row) {
+  if (row.large_weight_pending) {
+    ElMessage.warning('该单为大额收购，请先完成主管审核')
+    return
+  }
   current.value = row
   Object.assign(inspectForm, {
     conclusion: '合格', warehouse_id: warehouses.value[0]?.id || null, grade: '二级',
@@ -258,8 +294,21 @@ function openInspect(row) {
   inspectVisible.value = true
 }
 
+function handleApproveWeight(row) {
+  ElMessageBox.prompt(`确认 ${row.serial_no} 净重 ${row.net_weight}kg，批准进入验收？`, '大额收购审核', {
+    inputPlaceholder: '审核意见（可选）',
+    type: 'warning',
+  }).then(async ({ value }) => {
+    await approveLargeWeight(row.id, { reason: value || '' })
+    ElMessage.success('大额审核已通过')
+    detailVisible.value = false
+    fetch()
+  }).catch(() => {})
+}
+
 async function submitInspect() {
   if (inspectForm.conclusion === '拒收' && !inspectForm.reject_reason) return ElMessage.warning('请填写拒收原因')
+  if (inspectForm.conclusion === '拒收' && !inspectForm.disposal) return ElMessage.warning('请填写拒收处置方式')
   if (inspectForm.conclusion !== '拒收' && !inspectForm.warehouse_id) return ElMessage.warning('请选择入库仓库')
   submitting.value = true
   try {

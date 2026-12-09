@@ -36,6 +36,7 @@ func SetupRouter(r *gin.Engine) {
 
 	// 工作台（登录即可看的系统概览，见 mobile/CLAUDE.md 第 1 节）
 	protected.GET("/dashboard/summary", controllers.GetDashboardSummary)
+	protected.GET("/dashboard/cockpit", middleware.PermissionRequired("reports:view"), controllers.GetDashboardCockpit)
 
 	// ==================== 系统管理（按权限码 RBAC 接线）====================
 	// 用户管理
@@ -96,8 +97,6 @@ func SetupRouter(r *gin.Engine) {
 	{
 		logGroup.GET("/operation", middleware.PermissionRequired("logs:view"), controllers.GetOperationLogList)
 		logGroup.GET("/login", middleware.PermissionRequired("logs:view"), controllers.GetLoginLogList)
-		// 清空操作日志属于破坏性高危操作，仅超级管理员可执行
-		logGroup.DELETE("/operation", middleware.AdminRequired(), controllers.ClearOperationLog)
 	}
 
 	// 字典管理
@@ -156,6 +155,8 @@ func SetupRouter(r *gin.Engine) {
 		supplierGroup.GET("/options", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplierOptions)
 		supplierGroup.GET("/import-template", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplierImportTemplate)
 		supplierGroup.POST("/import", middleware.PermissionRequired("suppliers:create"), controllers.ImportSuppliers)
+		supplierGroup.GET("/:id/evaluations", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplierEvaluations)
+		supplierGroup.POST("/:id/evaluations", middleware.PermissionRequired("suppliers:edit"), controllers.CreateSupplierEvaluation)
 		supplierGroup.GET("/:id", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplier)
 		supplierGroup.POST("", middleware.PermissionRequired("suppliers:create"), controllers.CreateSupplier)
 		supplierGroup.PUT("/:id", middleware.PermissionRequired("suppliers:edit"), controllers.UpdateSupplier)
@@ -261,6 +262,7 @@ func SetupRouter(r *gin.Engine) {
 		receiptGroup.POST("", middleware.PermissionRequired("purchase_receipts:create"), controllers.CreatePurchaseReceipt)
 		receiptGroup.PUT("/:id", middleware.PermissionRequired("purchase_receipts:edit"), controllers.UpdatePurchaseReceipt)
 		receiptGroup.PUT("/:id/inspect", middleware.PermissionRequired("purchase_receipts:audit"), controllers.InspectPurchaseReceipt)
+		receiptGroup.PUT("/:id/approve-weight", middleware.PermissionRequired("purchase_receipts:audit"), controllers.ApproveLargeWeight)
 		receiptGroup.PUT("/:id/void", middleware.PermissionRequired("purchase_receipts:void"), controllers.VoidPurchaseReceipt)
 	}
 
@@ -269,6 +271,7 @@ func SetupRouter(r *gin.Engine) {
 		settlementGroup.GET("", middleware.PermissionRequired("settlements:view"), controllers.GetSettlementList)
 		settlementGroup.GET("/:id", middleware.PermissionRequired("settlements:view"), controllers.GetSettlement)
 		settlementGroup.POST("", middleware.PermissionRequired("settlements:create"), controllers.CreateSettlement)
+		settlementGroup.PUT("/:id/audit", middleware.PermissionRequired("settlements:audit"), controllers.AuditSettlement)
 		settlementGroup.PUT("/:id/payments", middleware.PermissionRequired("settlements:pay"), controllers.AddSettlementPayment)
 	}
 

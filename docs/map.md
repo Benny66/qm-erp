@@ -89,6 +89,10 @@ make gen name=<模块名> group=<分组 path>     # 生成新模块骨架（注�
 | 我要找 | 去这里 |
 |---|---|
 | 收购全链路（开单/改价/验收/作废/离线同步/结算/日报/查验导出） | `backend/services/purchase_service.go` + `controllers/purchase.go` |
+| 审批闭环（价格/质检/大额净重/结算审核、制单审核分离） | `backend/services/{price,purchase}_service.go`、`controllers/{price,purchase}.go` |
+| 老板驾驶舱聚合 | `backend/services/cockpit_service.go`、`controllers/dashboard.go`、`frontend/src/views/dashboard/index.vue` |
+| 附件与供应商评估 | `backend/services/{attachment,supplier_evaluation}_service.go`、`controllers/{attachment,partner}.go` |
+| 过期批次自动冻结 | `backend/services/inventory_expiry_service.go`（启动执行 + 24h ticker） |
 | 基础资料（物料/供应商客户/仓库池罐/价格/工序/批次映射） | `backend/services/{material,partner,warehouse,price,process,batch_mapping}_service.go` |
 | 批次库存（台账/流水/冻结/盘点/期初） | `backend/services/inventory_service.go`、`inventory_batch_service.go` |
 | 收购与库存路由 | `backend/router/router.go`（`/purchase-receipts`、`/settlements`、`/reports/purchase`、`/inventory`） |
@@ -96,6 +100,6 @@ make gen name=<模块名> group=<分组 path>     # 生成新模块骨架（注�
 | 内置工序模板种子 | `backend/database/seed_process.go`；演示主数据 `database/seed_demo.go`（仅 debug） |
 | PC 页面 | `frontend/src/views/{master,purchase,inventory}/` |
 | 移动端收购 | `mobile/src/views/purchase/`、`utils/offlineQueue.js` |
-| 规格与进度真源 | `openspec/changes/mvp-i1-foundation-purchase/{proposal,design,tasks}.md` 与 `specs/` |
-| 验收证据 | `docs/验收记录-I-1.md`、`backend/scripts/smoke-purchase.sh` |
+| 规格与进度真源 | `openspec/changes/mvp-i1-foundation-purchase/{proposal,design,tasks}.md` 与 `specs/`；补齐变更 `openspec/changes/i1-gap-closure/` |
+| 验收证据 | `docs/验收记录-I-1.md`、`docs/验收截图-i1-gap-closure/`、`backend/scripts/{smoke-purchase,smoke-approvals,uat-i1}.sh` |
 

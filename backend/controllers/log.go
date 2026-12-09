@@ -32,12 +32,3 @@ func GetLoginLogList(c *gin.Context) {
 	}
 	utils.SuccessPage(c, logs, total, page, pageSize)
 }
-
-// ClearOperationLog 清空操作日志
-func ClearOperationLog(c *gin.Context) {
-	if err := services.ClearOperationLog(); err != nil {
-		utils.Fail(c, 500, err.Error())
-		return
-	}
-	utils.Success(c, nil)
-}

@@ -21,8 +21,13 @@ type PageResult struct {
 	PageSize int         `json:"page_size"`
 }
 
+func markCode(c *gin.Context, code int) {
+	c.Set("bizCode", code)
+}
+
 // Success 成功响应
 func Success(c *gin.Context, data interface{}) {
+	markCode(c, 200)
 	c.JSON(http.StatusOK, Response{
 		Code:    200,
 		Message: "success",
@@ -32,6 +37,7 @@ func Success(c *gin.Context, data interface{}) {
 
 // SuccessWithMsg 带消息的成功响应
 func SuccessWithMsg(c *gin.Context, msg string, data interface{}) {
+	markCode(c, 200)
 	c.JSON(http.StatusOK, Response{
 		Code:    200,
 		Message: msg,
@@ -41,6 +47,7 @@ func SuccessWithMsg(c *gin.Context, msg string, data interface{}) {
 
 // Fail 失败响应
 func Fail(c *gin.Context, code int, msg string) {
+	markCode(c, code)
 	c.JSON(http.StatusOK, Response{
 		Code:    code,
 		Message: msg,
@@ -50,6 +57,7 @@ func Fail(c *gin.Context, code int, msg string) {
 
 // FailWithStatus 带HTTP状态码的失败响应
 func FailWithStatus(c *gin.Context, httpStatus int, code int, msg string) {
+	markCode(c, code)
 	c.JSON(httpStatus, Response{
 		Code:    code,
 		Message: msg,
@@ -59,6 +67,7 @@ func FailWithStatus(c *gin.Context, httpStatus int, code int, msg string) {
 
 // Unauthorized 未授权响应
 func Unauthorized(c *gin.Context, msg string) {
+	markCode(c, 401)
 	c.JSON(http.StatusUnauthorized, Response{
 		Code:    401,
 		Message: msg,
@@ -69,6 +78,7 @@ func Unauthorized(c *gin.Context, msg string) {
 
 // Forbidden 禁止访问响应
 func Forbidden(c *gin.Context, msg string) {
+	markCode(c, 403)
 	c.JSON(http.StatusForbidden, Response{
 		Code:    403,
 		Message: msg,
@@ -79,6 +89,7 @@ func Forbidden(c *gin.Context, msg string) {
 
 // SuccessPage 分页成功响应
 func SuccessPage(c *gin.Context, list interface{}, total int64, page, pageSize int) {
+	markCode(c, 200)
 	c.JSON(http.StatusOK, Response{
 		Code:    200,
 		Message: "success",

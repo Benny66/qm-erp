@@ -38,6 +38,16 @@ func masterOperator(c *gin.Context) (uint, string) {
 	return uid, name
 }
 
+// masterIsAdmin 取 JWT 中的超管标记，用于「超管特批」分支。
+func masterIsAdmin(c *gin.Context) bool {
+	if v, ok := c.Get("isAdmin"); ok {
+		if b, ok := v.(bool); ok {
+			return b
+		}
+	}
+	return false
+}
+
 // masterStatusPtr 解析 ?status=0/1，缺省返回 nil（不过滤）。
 func masterStatusPtr(c *gin.Context) *int {
 	v := strings.TrimSpace(c.Query("status"))

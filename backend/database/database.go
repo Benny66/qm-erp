@@ -87,6 +87,7 @@ func Init() {
 		// ===== I-1 基础资料 =====
 		&models.Material{},
 		&models.Supplier{},
+		&models.SupplierEvaluation{},
 		&models.Customer{},
 		&models.Warehouse{},
 		&models.WarehouseLocation{},
@@ -336,6 +337,7 @@ var businessRoleSeeds = []roleSeed{
 			"materials:view", "suppliers:view", "suppliers:create", "suppliers:edit", "suppliers:delete",
 			"warehouses:view", "pools:view",
 			"purchase_prices:view", "purchase_prices:create", "purchase_prices:edit", "purchase_prices:delete",
+			"purchase_prices:audit",
 			"purchase_receipts:view", "purchase_receipts:create", "purchase_receipts:edit",
 			"purchase_receipts:audit", "purchase_receipts:void", "purchase_receipts:export", "purchase_receipts:settle",
 			"settlements:view", "inventory:view", "batch_mappings:view",
@@ -377,6 +379,7 @@ var businessRoleSeeds = []roleSeed{
 		Code: "qc", Name: "质检员", Description: "原料验收、过程检验、成品检验",
 		Perms: []string{
 			"materials:view", "suppliers:view", "purchase_receipts:view", "purchase_receipts:edit",
+			"purchase_receipts:audit",
 			"inventory:view", "inventory:freeze", "audit:view", "reports:view",
 		},
 	},
@@ -386,6 +389,7 @@ var businessRoleSeeds = []roleSeed{
 			"materials:view", "materials:edit", "suppliers:view", "suppliers:edit",
 			"process_templates:view", "process_templates:create", "process_templates:edit", "process_templates:delete",
 			"inventory:view", "inventory:freeze", "inventory:check", "inventory:import", "purchase_receipts:view",
+			"purchase_receipts:audit",
 			"audit:view", "audit:export", "exports:supplier", "reports:view",
 		},
 	},
@@ -435,6 +439,33 @@ func seedBusinessRoles() {
 				continue
 			}
 			perms = append(perms, perm)
+		}
+		syncRolePermissions(role.ID, perms)
+	}
+
+	// 老库升级补权：只补下面列出的权限码，不覆盖管理员对角色做的其他调整。
+	// 若只依赖「首次创建时授权」，已存在的采购主管/质检角色升级后仍点不了审核。
+	supplementBusinessRolePerms(byCode)
+}
+
+// rolePermissionSupplements 老库升级时需要补齐的最小权限集（只加不减）。
+var rolePermissionSupplements = map[string][]string{
+	"purchase_manager": {"purchase_prices:audit"},
+	"qc":               {"purchase_receipts:audit"},
+	"qc_manager":       {"purchase_receipts:audit"},
+}
+
+func supplementBusinessRolePerms(byCode map[string]models.Permission) {
+	for roleCode, codes := range rolePermissionSupplements {
+		var role models.Role
+		if err := DB.Where("code = ?", roleCode).First(&role).Error; err != nil {
+			continue
+		}
+		perms := make([]models.Permission, 0, len(codes))
+		for _, code := range codes {
+			if perm, ok := byCode[code]; ok {
+				perms = append(perms, perm)
+			}
 		}
 		syncRolePermissions(role.ID, perms)
 	}

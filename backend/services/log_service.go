@@ -20,10 +20,7 @@ func GetLoginLogList(page, pageSize int, keyword string) ([]models.LoginLog, int
 	return Paginate[models.LoginLog](query.Order("id DESC"), page, pageSize)
 }
 
-// ClearOperationLog 清空操作日志
-func ClearOperationLog() error {
-	return database.DB.Where("1 = 1").Delete(&models.OperationLog{}).Error
-}
+// 操作日志保留不少于 3 年（PRD 日志留存要求），不提供清空能力。
 
 // RecordLoginLog 记录登录日志（异步）
 func RecordLoginLog(userID uint, username, realName, ip, userAgent string, status int, failMsg string) {

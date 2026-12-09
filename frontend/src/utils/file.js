@@ -20,8 +20,12 @@ export function saveResponseFile(res, fallbackName) {
 }
 
 // 把 Element Plus 的 upload 组件文件包成 FormData（后端字段名固定 file）。
-export function toUploadFormData(file) {
+// extra 用于附加 owner_type / owner_id 等归属字段。
+export function toUploadFormData(file, extra = {}) {
   const fd = new FormData()
   fd.append('file', file)
+  Object.entries(extra).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) fd.append(key, value)
+  })
   return fd
 }

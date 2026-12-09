@@ -114,6 +114,40 @@ func AttachmentAbsPath(id uint) (*models.Attachment, string, error) {
 	return &item, absClean, nil
 }
 
+// GetAttachment 读取附件元数据（下载前判权用）。
+func GetAttachment(id uint) (*models.Attachment, error) {
+	var item models.Attachment
+	if err := database.DB.First(&item, id).Error; err != nil {
+		return nil, errors.New("附件不存在")
+	}
+	return &item, nil
+}
+
+// AttachmentOwnerExists 校验附件归属对象存在。未知类型不校验，保留历史行为。
+func AttachmentOwnerExists(ownerType string, ownerID uint) (bool, error) {
+	if ownerID == 0 {
+		return false, nil
+	}
+	var count int64
+	switch ownerType {
+	case "supplier":
+		if err := database.DB.Model(&models.Supplier{}).Where("id = ?", ownerID).Count(&count).Error; err != nil {
+			return false, err
+		}
+	case "supplier_evaluation":
+		if err := database.DB.Model(&models.SupplierEvaluation{}).Where("id = ?", ownerID).Count(&count).Error; err != nil {
+			return false, err
+		}
+	case "settlement_payment":
+		if err := database.DB.Model(&models.Settlement{}).Where("id = ?", ownerID).Count(&count).Error; err != nil {
+			return false, err
+		}
+	default:
+		return true, nil
+	}
+	return count > 0, nil
+}
+
 // ListAttachments 查询某业务对象下的附件。
 func ListAttachments(ownerType string, ownerID uint) ([]models.Attachment, error) {
 	list := make([]models.Attachment, 0)

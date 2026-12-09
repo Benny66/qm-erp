@@ -289,6 +289,10 @@ components:
         price_source: {type: string, enum: [价格库, 手工]}
         deviation_ratio: {type: number}
         price_pending_approval: {type: boolean}
+        large_weight_pending: {type: boolean, description: 净重超过阈值，验收前需主管审核}
+        large_weight_approved_by: {type: integer}
+        large_weight_approved_by_name: {type: string, description: 大额审核人姓名}
+        large_weight_approved_at: {type: string, format: date-time}
         conclusion: {type: string, enum: [待检, 合格, 降级, 拒收]}
         batch_no: {type: string}
         settle_type: {type: string, enum: [现款, 合作社代结, 账期]}
@@ -305,6 +309,11 @@ components:
         paid_amount: {type: number}
         unpaid_amount: {type: number}
         pay_method: {type: string}
+        voucher_no: {type: string}
+        audit_status: {type: string, enum: [待审核, 已审核]}
+        audited_by: {type: integer}
+        audited_by_name: {type: string, description: 结算审核人姓名}
+        audited_at: {type: string, format: date-time}
         status: {type: string, enum: [未结算, 部分结算, 已结算]}
 
 # ==================== 路径 ====================
@@ -540,6 +549,34 @@ paths:
         content: {application/json: {schema: {$ref: '#/components/schemas/Supplier'}}}
       responses:
         '200': {description: 新建结果}
+  /suppliers/{id}/evaluations:
+    get:
+      tags: [基础资料]
+      summary: 供应商评估记录（新到旧）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 评估记录数组}
+    post:
+      tags: [基础资料]
+      summary: 新增供应商评估记录（不自动改写当前评估状态）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [conclusion]
+              properties:
+                evaluated_at: {type: string, format: date}
+                evaluator_id: {type: integer}
+                conclusion: {type: string, enum: [合格, 观察, 暂停, 黑名单]}
+                remark: {type: string}
+      responses:
+        '200': {description: 新建的评估记录}
   /suppliers/{id}:
     get:
       tags: [基础资料]
@@ -869,6 +906,23 @@ paths:
       responses:
         '200': {description: 验收后的收购单}
         '400': {description: 待审批改价/制单=验收人等拦截}
+  /purchase-receipts/{id}/approve-weight:
+    put:
+      tags: [收购]
+      summary: 大额收购净重审核（净重超过阈值时，验收前必须放行）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: {type: string}
+      responses:
+        '200': {description: 审核后的收购单}
+        '400': {description: 非待审/制单=审核人等拦截}
   /purchase-receipts/{id}/void:
     put:
       tags: [收购]
@@ -912,6 +966,23 @@ paths:
         - {name: id, in: path, required: true, schema: {type: integer}}
       responses:
         '200': {description: 详情}
+  /settlements/{id}/audit:
+    put:
+      tags: [收购]
+      summary: 结算审核（待审核→已审核；审核通过后才能付款）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: {type: string}
+      responses:
+        '200': {description: 审核后的结算单}
+        '400': {description: 已审核/制单=审核人等拦截}
   /settlements/{id}/payments:
     put:
       tags: [收购]
@@ -921,6 +992,53 @@ paths:
         - {name: id, in: path, required: true, schema: {type: integer}}
       responses:
         '200': {description: 结果}
+  /dashboard/cockpit:
+    get:
+      tags: [驾驶舱]
+      summary: 老板驾驶舱（I-1 可用指标；在池/订单标记未上线）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 驾驶舱聚合数据}
+        '403': {description: 缺少 reports:view}
+  /attachments:
+    post:
+      tags: [附件]
+      summary: 上传附件（multipart：file、owner_type、owner_id）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, owner_type]
+              properties:
+                file: {type: string, format: binary}
+                owner_type:
+                  type: string
+                  enum: [supplier, supplier_evaluation, settlement_payment]
+                owner_id: {type: integer}
+      responses:
+        '200': {description: 附件元数据}
+        '403': {description: 缺少归属对象的上传权限}
+    get:
+      tags: [附件]
+      summary: 查询某业务对象的附件
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: owner_type, in: query, required: true, schema: {type: string}}
+        - {name: owner_id, in: query, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 附件数组}
+  /attachments/{id}:
+    get:
+      tags: [附件]
+      summary: 下载附件（按归属类型校验查看权限）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 文件流}
+        '403': {description: 缺少归属对象的查看权限}
   /reports/purchase/daily:
     get:
       tags: [收购]

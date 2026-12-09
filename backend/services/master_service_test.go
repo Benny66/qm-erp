@@ -16,6 +16,7 @@ func setupMasterTestDB(t *testing.T) {
 	err := database.DB.AutoMigrate(
 		&models.Material{},
 		&models.Supplier{},
+		&models.SupplierEvaluation{},
 		&models.Warehouse{},
 		&models.WarehouseLocation{},
 		&models.Pool{},
@@ -275,7 +276,10 @@ func Test_PriceBulkFallback(t *testing.T) {
 	if err := SubmitPurchasePrice(head.ID); err != nil {
 		t.Fatalf("提交失败: %v", err)
 	}
-	if err := ApprovePurchasePrice(head.ID, 1); err != nil {
+	if err := ApprovePurchasePriceAs(head.ID, 1, false); err == nil {
+		t.Fatal("制单人不能审批自己创建的价格表")
+	}
+	if err := ApprovePurchasePriceAs(head.ID, 2, false); err != nil {
 		t.Fatalf("审批失败: %v", err)
 	}
 
@@ -342,5 +346,31 @@ func Test_ImportInitialBatches(t *testing.T) {
 	_, issues, err = ImportInitialBatches(bad, 7)
 	if err != nil || len(issues) != 1 || issues[0].Row != 2 {
 		t.Fatalf("错误行应回显第 2 行，实际 issues=%v err=%v", issues, err)
+	}
+}
+
+// Test_SupplierEvaluation 评估记录只增历史，不改写供应商当前状态。
+func Test_SupplierEvaluation(t *testing.T) {
+	setupMasterTestDB(t)
+	s := models.Supplier{Name: "陈伯", Type: models.SupplierTypeFarmer, Origin: "普宁高埔",
+		SettleType: models.SettleTypeCash, AssessmentStatus: models.SupplierAssessmentQualified,
+		Contact: "陈伯", Phone: "13800000000", Address: "普宁高埔", Status: 1}
+	if err := CreateSupplier(&s); err != nil {
+		t.Fatalf("创建供应商失败: %v", err)
+	}
+	rec, err := CreateSupplierEvaluation(s.ID, SupplierEvaluationInput{
+		Conclusion: models.SupplierAssessmentObserving, Remark: "连续两批杂质偏高",
+	}, 9)
+	if err != nil || rec.ID == 0 {
+		t.Fatalf("新增评估失败: %v", err)
+	}
+	list, err := ListSupplierEvaluations(s.ID)
+	if err != nil || len(list) != 1 || list[0].Conclusion != models.SupplierAssessmentObserving {
+		t.Fatalf("评估记录不正确: %+v %v", list, err)
+	}
+	var got models.Supplier
+	database.DB.First(&got, s.ID)
+	if got.AssessmentStatus != models.SupplierAssessmentQualified {
+		t.Fatalf("评估记录不应自动改写当前状态，实际 %s", got.AssessmentStatus)
 	}
 }

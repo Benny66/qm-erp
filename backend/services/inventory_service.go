@@ -185,6 +185,9 @@ func FreezeBatch(id uint, freeze bool, reason string, operator uint) error {
 	if freeze && strings.TrimSpace(reason) == "" {
 		return errors.New("冻结必须填写原因")
 	}
+	if !freeze && b.ExpiryDate != nil && b.ExpiryDate.Before(normalizeDate(time.Now())) {
+		return errors.New("批次已过期，不能解冻；请按报废/处置流程处理")
+	}
 	if b.Qty <= 0 {
 		return errors.New("批次已无库存，不能冻结")
 	}

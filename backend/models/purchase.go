@@ -35,6 +35,12 @@ const (
 	PayStatusPaid    = "已付"
 )
 
+// 结算审核状态（与付款状态分离，PRD M2.3 制单/审核/付款分离）。
+const (
+	SettlementAuditPending  = "待审核"
+	SettlementAuditApproved = "已审核"
+)
+
 // PurchaseReceipt 鲜果收购单（一单一品种一等级，现场 30 秒开单）。
 type PurchaseReceipt struct {
 	BaseModel
@@ -61,6 +67,11 @@ type PurchaseReceipt struct {
 	DeviationRatio       float64 `gorm:"type:decimal(8,4);default:0" json:"deviation_ratio"`
 	PriceReason          string  `gorm:"size:255" json:"price_reason"`
 	PricePendingApproval bool    `json:"price_pending_approval"`
+
+	// 大额收购审核：净重超过配置阈值时置待审，验收前必须由主管放行（PRD BR-M2-05）。
+	LargeWeightPending    bool       `json:"large_weight_pending"`
+	LargeWeightApprovedBy uint       `json:"large_weight_approved_by"`
+	LargeWeightApprovedAt *time.Time `json:"large_weight_approved_at"`
 
 	RotRate    float64 `gorm:"type:decimal(6,2);default:0" json:"rot_rate"`
 	MoldRate   float64 `gorm:"type:decimal(6,2);default:0" json:"mold_rate"`
@@ -96,6 +107,7 @@ type Settlement struct {
 	UnpaidAmount float64    `gorm:"type:decimal(14,2);default:0" json:"unpaid_amount"`
 	PayMethod    string     `gorm:"size:20" json:"pay_method"`
 	VoucherNo    string     `gorm:"size:50" json:"voucher_no"`
+	AuditStatus  string     `gorm:"size:10;index;not null;default:'待审核'" json:"audit_status"`
 	Status       string     `gorm:"size:10;index;not null" json:"status"`
 	CreatedBy    uint       `json:"created_by"`
 	AuditedBy    uint       `json:"audited_by"`

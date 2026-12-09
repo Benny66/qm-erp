@@ -26,6 +26,19 @@ const routes = [
     redirect: () => defaultLanding(),
     children: [
       {
+        // 经营看板：老板驾驶舱，只聚合 I-1 已上线指标（见 menu-grouping）
+        path: 'dashboard',
+        meta: { title: '经营看板', icon: 'DataBoard' },
+        children: [
+          {
+            path: '',
+            name: 'DashboardCockpit',
+            component: () => import('@/views/dashboard/index.vue'),
+            meta: { title: '老板驾驶舱', icon: 'Odometer', permission: 'reports:view' },
+          },
+        ],
+      },
+      {
         // 系统管理分组：纯容器，无 component/name，仅承载子路由（见 menu-grouping D1/D2）
         path: 'system',
         meta: { title: '系统管理', icon: 'Setting' },

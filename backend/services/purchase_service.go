@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"qm-erp/config"
 	"qm-erp/database"
 	"qm-erp/models"
 
@@ -37,13 +38,14 @@ type ReceiptInput struct {
 // ReceiptRow 列表/详情行（带供应商、物料名称）。
 type ReceiptRow struct {
 	models.PurchaseReceipt
-	SupplierName  string `json:"supplier_name"`
-	SupplierAddr  string `json:"supplier_address"`
-	SupplierPhone string `json:"supplier_phone"`
-	MaterialName  string `json:"material_name"`
-	MaterialSpec  string `json:"material_spec"`
-	CreatedByName string `json:"created_by_name"`
-	InspectorName string `json:"inspector_name"`
+	SupplierName              string `json:"supplier_name"`
+	SupplierAddr              string `json:"supplier_address"`
+	SupplierPhone             string `json:"supplier_phone"`
+	MaterialName              string `json:"material_name"`
+	MaterialSpec              string `json:"material_spec"`
+	CreatedByName             string `json:"created_by_name"`
+	InspectorName             string `json:"inspector_name"`
+	LargeWeightApprovedByName string `json:"large_weight_approved_by_name"`
 }
 
 // ReceiptQuery 收购单查询条件。
@@ -172,6 +174,7 @@ func buildReceipt(input ReceiptInput, operator uint) (*models.PurchaseReceipt, e
 		DeviationRatio:       quote.DeviationRatio,
 		PriceReason:          input.PriceReason,
 		PricePendingApproval: quote.PendingApproval,
+		LargeWeightPending:   largeWeightExceeded(net),
 		Conclusion:           models.ConclusionPending,
 		SettleType:           input.SettleType,
 		SettleStatus:         models.SettleStatusUnpaid,
@@ -180,6 +183,15 @@ func buildReceipt(input ReceiptInput, operator uint) (*models.PurchaseReceipt, e
 		Remark:               input.Remark,
 	}
 	return receipt, nil
+}
+
+// largeWeightExceeded 判断单笔净重是否触发主管审核（PRD BR-M2-05）。
+func largeWeightExceeded(net float64) bool {
+	threshold := config.GlobalConfig.Purchase.LargeWeightKg
+	if threshold <= 0 {
+		threshold = 5000
+	}
+	return net > threshold
 }
 
 // UpdatePurchaseReceipt 修改未审核单据（重量/等级/改价）。
@@ -212,6 +224,10 @@ func UpdatePurchaseReceipt(id uint, input ReceiptInput, operator uint) error {
 	old.DeviationRatio = updated.DeviationRatio
 	old.PriceReason = updated.PriceReason
 	old.PricePendingApproval = updated.PricePendingApproval
+	// 净重变化后原主管审批失效，必须重新审核。
+	old.LargeWeightPending = updated.LargeWeightPending
+	old.LargeWeightApprovedBy = 0
+	old.LargeWeightApprovedAt = nil
 	old.SettleType = updated.SettleType
 	old.Remark = updated.Remark
 	old.Point = updated.Point
@@ -274,7 +290,7 @@ func decorateReceipts(rows []models.PurchaseReceipt) []ReceiptRow {
 	for _, r := range rows {
 		supplierIDs = append(supplierIDs, r.SupplierID)
 		materialIDs = append(materialIDs, r.MaterialID)
-		for _, id := range []uint{r.CreatedBy, r.InspectorID} {
+		for _, id := range []uint{r.CreatedBy, r.InspectorID, r.LargeWeightApprovedBy} {
 			if id > 0 && !seenUser[id] {
 				seenUser[id] = true
 				userIDs = append(userIDs, id)
@@ -316,6 +332,7 @@ func decorateReceipts(rows []models.PurchaseReceipt) []ReceiptRow {
 		}
 		row.CreatedByName = uMap[r.CreatedBy]
 		row.InspectorName = uMap[r.InspectorID]
+		row.LargeWeightApprovedByName = uMap[r.LargeWeightApprovedBy]
 		out = append(out, row)
 	}
 	return out
@@ -346,6 +363,9 @@ func InspectReceipt(id uint, input InspectInput, inspector uint, inspectorName s
 	if r.PricePendingApproval && !isAdmin {
 		return nil, errors.New("该单改价待审批，需管理员审批后才能验收")
 	}
+	if r.LargeWeightPending {
+		return nil, errors.New("该单为大额收购，需主管审核净重后才能验收")
+	}
 	if r.CreatedBy == inspector && !isAdmin {
 		return nil, errors.New("制单人与验收人不能是同一人（超管除外）")
 	}
@@ -358,6 +378,9 @@ func InspectReceipt(id uint, input InspectInput, inspector uint, inspectorName s
 	if input.Conclusion == models.ConclusionRejected {
 		if strings.TrimSpace(input.RejectReason) == "" {
 			return nil, errors.New("拒收必须填写原因")
+		}
+		if strings.TrimSpace(input.Disposal) == "" {
+			return nil, errors.New("拒收必须填写处置方式")
 		}
 		r.Conclusion = models.ConclusionRejected
 		r.RejectReason = input.RejectReason
@@ -442,6 +465,35 @@ func InspectReceipt(id uint, input InspectInput, inspector uint, inspectorName s
 	return &r, nil
 }
 
+// ApproveLargeWeight 主管审核大额收购净重；审核人不能是制单人（超管除外）。
+func ApproveLargeWeight(id, auditor uint, isAdmin bool, reason string) (*models.PurchaseReceipt, error) {
+	var r models.PurchaseReceipt
+	if err := database.DB.First(&r, id).Error; err != nil {
+		return nil, errors.New("收购单不存在")
+	}
+	if r.Status != models.ReceiptStatusWeighed {
+		return nil, errors.New("只有「已过磅」状态的收购单可以审核净重")
+	}
+	if !r.LargeWeightPending {
+		return nil, errors.New("该单无需大额审核")
+	}
+	if r.CreatedBy == auditor && !isAdmin {
+		return nil, errors.New("制单人与大额审核人不能是同一人（超管除外）")
+	}
+	now := time.Now()
+	if err := database.DB.Model(&r).Updates(map[string]any{
+		"large_weight_pending":     false,
+		"large_weight_approved_by": auditor,
+		"large_weight_approved_at": &now,
+	}).Error; err != nil {
+		return nil, err
+	}
+	r.LargeWeightPending = false
+	r.LargeWeightApprovedBy = auditor
+	r.LargeWeightApprovedAt = &now
+	return &r, nil
+}
+
 // VoidReceipt 作废：仅未入库、未结算的单据。
 func VoidReceipt(id uint, reason string, operator uint) error {
 	var r models.PurchaseReceipt
@@ -502,7 +554,8 @@ type SettlementInput struct {
 // SettlementRow 结算单行（带供应商名）。
 type SettlementRow struct {
 	models.Settlement
-	SupplierName string `json:"supplier_name"`
+	SupplierName  string `json:"supplier_name"`
+	AuditedByName string `json:"audited_by_name"`
 }
 
 // CreateSettlement 批量结算：校验同供应商、未结算、已入库，防重复结算。
@@ -535,18 +588,19 @@ func CreateSettlement(input SettlementInput, operator uint) (*models.Settlement,
 		total += r.Amount
 	}
 	total = money(total)
-	if input.PayAmount < 0 || input.PayAmount > total {
-		return nil, errors.New("本次付款金额必须在 0 到结算总额之间")
+	if input.PayAmount > 0 {
+		return nil, errors.New("新建结算不能同时付款，请审核通过后再登记付款")
 	}
 
 	settlement := &models.Settlement{
 		SupplierID:   input.SupplierID,
 		TotalAmount:  total,
-		PaidAmount:   money(input.PayAmount),
-		UnpaidAmount: money(total - input.PayAmount),
+		PaidAmount:   0,
+		UnpaidAmount: total,
 		PayMethod:    input.PayMethod,
 		VoucherNo:    input.VoucherNo,
-		Status:       settleStatusOf(input.PayAmount, total),
+		AuditStatus:  models.SettlementAuditPending,
+		Status:       models.SettleStatusUnpaid,
 		CreatedBy:    operator,
 		Remark:       input.Remark,
 	}
@@ -606,11 +660,40 @@ func settleStatusOf(paid, total float64) string {
 	}
 }
 
-// AddSettlementPayment 登记付款（支持多次部分付款）。
+// AuditSettlement 审核结算单：待审核 → 已审核。审核人不能是制单人（超管除外）。
+func AuditSettlement(id, auditor uint, isAdmin bool, reason string) (*models.Settlement, error) {
+	var s models.Settlement
+	if err := database.DB.First(&s, id).Error; err != nil {
+		return nil, errors.New("结算单不存在")
+	}
+	if s.AuditStatus == models.SettlementAuditApproved {
+		return nil, errors.New("结算单已审核")
+	}
+	if s.CreatedBy == auditor && !isAdmin {
+		return nil, errors.New("制单人与审核人不能是同一人（超管除外）")
+	}
+	now := time.Now()
+	if err := database.DB.Model(&s).Updates(map[string]any{
+		"audit_status": models.SettlementAuditApproved,
+		"audited_by":   auditor,
+		"audited_at":   &now,
+	}).Error; err != nil {
+		return nil, err
+	}
+	s.AuditStatus = models.SettlementAuditApproved
+	s.AuditedBy = auditor
+	s.AuditedAt = &now
+	return &s, nil
+}
+
+// AddSettlementPayment 登记付款（支持多次部分付款）。必须先审核。
 func AddSettlementPayment(id uint, amount float64, method, voucher string) error {
 	var s models.Settlement
 	if err := database.DB.First(&s, id).Error; err != nil {
 		return errors.New("结算单不存在")
+	}
+	if s.AuditStatus != models.SettlementAuditApproved {
+		return errors.New("结算单尚未审核，审核通过后才能登记付款")
 	}
 	if amount <= 0 {
 		return errors.New("付款金额必须大于 0")
@@ -701,9 +784,19 @@ func GetSettlement(id uint) (*SettlementRow, []models.SettlementItem, error) {
 	}
 	var supplier models.Supplier
 	database.DB.First(&supplier, s.SupplierID)
+	row := &SettlementRow{Settlement: s, SupplierName: supplier.Name}
+	if s.AuditedBy > 0 {
+		var u models.User
+		if err := database.DB.First(&u, s.AuditedBy).Error; err == nil {
+			row.AuditedByName = u.RealName
+			if row.AuditedByName == "" {
+				row.AuditedByName = u.Username
+			}
+		}
+	}
 	items := make([]models.SettlementItem, 0)
 	database.DB.Where("settlement_id = ?", id).Order("id ASC").Find(&items)
-	return &SettlementRow{Settlement: s, SupplierName: supplier.Name}, items, nil
+	return row, items, nil
 }
 
 // ==================== 报表 ====================

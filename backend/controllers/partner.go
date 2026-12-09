@@ -248,3 +248,37 @@ func DeleteCustomer(c *gin.Context) {
 	}
 	utils.Success(c, gin.H{"id": id})
 }
+
+// GetSupplierEvaluations 供应商评估记录
+func GetSupplierEvaluations(c *gin.Context) {
+	id, ok := masterID(c)
+	if !ok {
+		return
+	}
+	list, err := services.ListSupplierEvaluations(id)
+	if err != nil {
+		utils.Fail(c, 404, err.Error())
+		return
+	}
+	utils.Success(c, list)
+}
+
+// CreateSupplierEvaluation 新增供应商评估记录
+func CreateSupplierEvaluation(c *gin.Context) {
+	id, ok := masterID(c)
+	if !ok {
+		return
+	}
+	var req services.SupplierEvaluationInput
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.Fail(c, 400, "参数错误: "+err.Error())
+		return
+	}
+	uid, _ := masterOperator(c)
+	record, err := services.CreateSupplierEvaluation(id, req, uid)
+	if err != nil {
+		utils.Fail(c, 400, err.Error())
+		return
+	}
+	utils.Success(c, record)
+}

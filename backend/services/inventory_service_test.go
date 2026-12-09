@@ -132,3 +132,26 @@ func Test_ListBatchesWarehouseScope(t *testing.T) {
 		t.Fatalf("授权其他仓库时应收窄为空，实际 %d", total)
 	}
 }
+
+// Test_FreezeExpiredBatches 过期批次自动冻结，且不得人工解冻。
+func Test_FreezeExpiredBatches(t *testing.T) {
+	setupInventoryTestDB(t)
+	b, _, _ := seedBatch(t, 50)
+	yesterday := time.Now().AddDate(0, 0, -1)
+	if err := database.DB.Model(&models.InventoryBatch{}).Where("id = ?", b.ID).
+		Update("expiry_date", yesterday).Error; err != nil {
+		t.Fatalf("设置过期日期失败: %v", err)
+	}
+	n, err := FreezeExpiredBatches(time.Now())
+	if err != nil || n != 1 {
+		t.Fatalf("应冻结 1 个过期批次: n=%d err=%v", n, err)
+	}
+	var got models.InventoryBatch
+	database.DB.First(&got, b.ID)
+	if got.StockStatus != models.StockStatusFrozen || got.AvailableQty != 0 {
+		t.Fatalf("过期批次应冻结且可用量为 0: %+v", got)
+	}
+	if err := FreezeBatch(b.ID, false, "试着解冻", 1); err == nil {
+		t.Fatal("过期批次不得解冻")
+	}
+}

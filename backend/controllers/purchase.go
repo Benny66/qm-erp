@@ -103,16 +103,33 @@ func InspectPurchaseReceipt(c *gin.Context) {
 		return
 	}
 	uid, name := masterOperator(c)
-	isAdmin := false
-	if v, exists := c.Get("isAdmin"); exists {
-		isAdmin, _ = v.(bool)
-	}
-	receipt, err := services.InspectReceipt(id, req, uid, name, isAdmin)
+	receipt, err := services.InspectReceipt(id, req, uid, name, masterIsAdmin(c))
 	if err != nil {
 		utils.Fail(c, 400, err.Error())
 		return
 	}
 	_ = services.RecordAudit("purchase_receipt", id, receipt.SerialNo, "验收:"+req.Conclusion,
+		services.ChangeOperator{ID: uid, Name: name, IP: c.ClientIP()})
+	utils.Success(c, receipt)
+}
+
+// ApproveLargeWeight 大额收购净重审核
+func ApproveLargeWeight(c *gin.Context) {
+	id, ok := masterID(c)
+	if !ok {
+		return
+	}
+	var req struct {
+		Reason string `json:"reason"`
+	}
+	_ = c.ShouldBindJSON(&req)
+	uid, name := masterOperator(c)
+	receipt, err := services.ApproveLargeWeight(id, uid, masterIsAdmin(c), req.Reason)
+	if err != nil {
+		utils.Fail(c, 400, err.Error())
+		return
+	}
+	_ = services.RecordAudit("purchase_receipt", id, receipt.SerialNo, "大额净重审核:"+req.Reason,
 		services.ChangeOperator{ID: uid, Name: name, IP: c.ClientIP()})
 	utils.Success(c, receipt)
 }
@@ -263,6 +280,27 @@ func CreateSettlement(c *gin.Context) {
 	utils.Success(c, s)
 }
 
+// AuditSettlement 审核结算单
+func AuditSettlement(c *gin.Context) {
+	id, ok := masterID(c)
+	if !ok {
+		return
+	}
+	var req struct {
+		Reason string `json:"reason"`
+	}
+	_ = c.ShouldBindJSON(&req)
+	uid, name := masterOperator(c)
+	s, err := services.AuditSettlement(id, uid, masterIsAdmin(c), req.Reason)
+	if err != nil {
+		utils.Fail(c, 400, err.Error())
+		return
+	}
+	_ = services.RecordAudit("settlement", id, s.SerialNo, "审核:"+req.Reason,
+		services.ChangeOperator{ID: uid, Name: name, IP: c.ClientIP()})
+	utils.Success(c, s)
+}
+
 // AddSettlementPayment 登记付款
 func AddSettlementPayment(c *gin.Context) {
 	id, ok := masterID(c)
@@ -283,7 +321,11 @@ func AddSettlementPayment(c *gin.Context) {
 		return
 	}
 	uid, name := masterOperator(c)
-	_ = services.RecordAudit("settlement", id, "", "登记付款:"+req.PayMethod,
+	serialNo := ""
+	if row, _, err := services.GetSettlement(id); err == nil {
+		serialNo = row.Settlement.SerialNo
+	}
+	_ = services.RecordAudit("settlement", id, serialNo, "登记付款:"+req.PayMethod,
 		services.ChangeOperator{ID: uid, Name: name, IP: c.ClientIP()})
 	utils.Success(c, gin.H{"id": id})
 }

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"qm-erp/config"
 	"qm-erp/database"
 	"qm-erp/models"
 )
@@ -206,12 +207,26 @@ func Test_SettlementNoDoublePay(t *testing.T) {
 	}
 
 	s, err := CreateSettlement(SettlementInput{
-		SupplierID: supplier.ID, ReceiptIDs: []uint{r.ID}, PayAmount: 100, PayMethod: "银行转账",
+		SupplierID: supplier.ID, ReceiptIDs: []uint{r.ID}, PayMethod: "银行转账",
 	}, 9)
 	if err != nil {
 		t.Fatalf("结算失败: %v", err)
 	}
-	if s.TotalAmount != r.Amount || s.Status != models.SettleStatusPartial {
+	if s.TotalAmount != r.Amount || s.Status != models.SettleStatusUnpaid || s.AuditStatus != models.SettlementAuditPending {
+		t.Fatalf("新建结算应为待审核/未结算，实际 %+v", s)
+	}
+	// 未审核不得付款
+	if err := AddSettlementPayment(s.ID, 100, "现金", ""); err == nil {
+		t.Fatal("未审核结算不得付款")
+	}
+	if _, err := AuditSettlement(s.ID, 10, false, ""); err != nil {
+		t.Fatalf("结算审核失败: %v", err)
+	}
+	if err := AddSettlementPayment(s.ID, 100, "银行转账", ""); err != nil {
+		t.Fatalf("部分付款失败: %v", err)
+	}
+	database.DB.First(s, s.ID)
+	if s.Status != models.SettleStatusPartial {
 		t.Fatalf("部分付款状态应为部分结算，实际 %+v", s)
 	}
 	var partial models.PurchaseReceipt
@@ -241,5 +256,81 @@ func Test_SettlementNoDoublePay(t *testing.T) {
 	database.DB.First(&receipt, r.ID)
 	if receipt.SettleStatus != models.SettleStatusPaid {
 		t.Fatalf("付清后收购单结算状态应为已结算，实际 %s", receipt.SettleStatus)
+	}
+}
+
+// Test_LargeWeightApproval 单笔净重超阈值进入主管审核，验收前必须放行。
+func Test_LargeWeightApproval(t *testing.T) {
+	setupPurchaseTestDB(t)
+	supplier, material, wh := seedPurchaseFixtures(t)
+
+	in := baseReceiptInput(supplier, material, "uuid-large")
+	in.GrossWeight = 6002
+	in.TareWeight = 2
+	r, _, err := CreatePurchaseReceipt(in, 7)
+	if err != nil {
+		t.Fatalf("开单失败: %v", err)
+	}
+	if !r.LargeWeightPending {
+		t.Fatal("净重 6000kg 应进入大额待审")
+	}
+	if _, err := InspectReceipt(r.ID, InspectInput{Conclusion: models.ConclusionQualified, WarehouseID: wh.ID}, 8, "qc", false); err == nil {
+		t.Fatal("大额待审未经主管审核不得验收")
+	}
+	if _, err := ApproveLargeWeight(r.ID, 7, false, ""); err == nil {
+		t.Fatal("制单人不能审核自己的大额单")
+	}
+	if _, err := ApproveLargeWeight(r.ID, 9, false, "现场复核"); err != nil {
+		t.Fatalf("主管审核失败: %v", err)
+	}
+	// 改单把净重降到阈值内，必须清空旧的大额审批痕迹。
+	updated := baseReceiptInput(supplier, material, "uuid-large")
+	updated.GrossWeight = 102
+	updated.TareWeight = 2
+	if err := UpdatePurchaseReceipt(r.ID, updated, 7); err != nil {
+		t.Fatalf("改单失败: %v", err)
+	}
+	var got models.PurchaseReceipt
+	if err := database.DB.First(&got, r.ID).Error; err != nil {
+		t.Fatalf("读取改单结果失败: %v", err)
+	}
+	if got.LargeWeightPending || got.LargeWeightApprovedBy != 0 || got.LargeWeightApprovedAt != nil {
+		t.Fatalf("净重变更后应清空大额审批: %+v", got)
+	}
+	out, err := InspectReceipt(r.ID, InspectInput{Conclusion: models.ConclusionQualified, WarehouseID: wh.ID}, 8, "qc", false)
+	if err != nil || out.Status != models.ReceiptStatusInStock {
+		t.Fatalf("审核后验收失败: %v %+v", err, out)
+	}
+}
+
+// Test_RejectRequiresDisposal 拒收必须同时记录原因与处置方式。
+func Test_RejectRequiresDisposal(t *testing.T) {
+	setupPurchaseTestDB(t)
+	supplier, material, _ := seedPurchaseFixtures(t)
+
+	r, _, err := CreatePurchaseReceipt(baseReceiptInput(supplier, material, "uuid-reject"), 7)
+	if err != nil {
+		t.Fatalf("开单失败: %v", err)
+	}
+	if _, err := InspectReceipt(r.ID, InspectInput{Conclusion: models.ConclusionRejected, RejectReason: "霉变"}, 8, "qc", false); err == nil {
+		t.Fatal("拒收未填处置方式应报错")
+	}
+	out, err := InspectReceipt(r.ID, InspectInput{Conclusion: models.ConclusionRejected, RejectReason: "霉变", Disposal: "退回农户"}, 8, "qc", false)
+	if err != nil || out.Status != models.ReceiptStatusRejected {
+		t.Fatalf("拒收失败: %v %+v", err, out)
+	}
+}
+
+// Test_LargeWeightBoundary 阈值边界：等于阈值不触发，超过 1kg 触发。
+func Test_LargeWeightBoundary(t *testing.T) {
+	old := config.GlobalConfig.Purchase.LargeWeightKg
+	config.GlobalConfig.Purchase.LargeWeightKg = 5000
+	defer func() { config.GlobalConfig.Purchase.LargeWeightKg = old }()
+
+	if largeWeightExceeded(5000) {
+		t.Fatal("净重等于 5000kg 不应进入大额待审")
+	}
+	if !largeWeightExceeded(5001) {
+		t.Fatal("净重 5001kg 应进入大额待审")
 	}
 }

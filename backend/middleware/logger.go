@@ -1,10 +1,10 @@
 package middleware
 
 import (
-	"qm-erp/database"
-	"qm-erp/models"
 	"bytes"
 	"io"
+	"qm-erp/database"
+	"qm-erp/models"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -72,6 +72,12 @@ func OperationLogger() gin.HandlerFunc {
 		clientIP := c.ClientIP()
 		userAgent := c.Request.UserAgent()
 		respCode := rw.statusCode
+		bizCode := respCode
+		if v, ok := c.Get("bizCode"); ok {
+			if code, ok := v.(int); ok {
+				bizCode = code
+			}
+		}
 
 		// 异步写入日志
 		go func() {
@@ -87,7 +93,7 @@ func OperationLogger() gin.HandlerFunc {
 				Duration:  duration,
 				Status:    1,
 			}
-			if respCode >= 400 {
+			if respCode >= 400 || bizCode >= 400 {
 				log.Status = 0
 			}
 			database.DB.Create(&log)

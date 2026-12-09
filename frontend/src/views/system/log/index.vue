@@ -13,7 +13,7 @@
       </el-tabs>
 
       <div class="toolbar">
-        <el-button v-if="activeTab === 'operation' && appStore.isAdmin" type="danger" @click="handleClear">清空操作日志</el-button>
+        <span class="retention">操作日志保留不少于 3 年，不提供清空功能。</span>
       </div>
 
       <!-- 操作日志 -->
@@ -68,18 +68,15 @@
 
 <script setup>
 import { ref } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { getOperationLogList, getLoginLogList, clearOperationLog } from '@/api'
-import { useAppStore } from '@/stores/app'
+import { getOperationLogList, getLoginLogList } from '@/api'
 import { usePagedList } from '@/composables/usePagedList'
 import SearchCard from '@/components/SearchCard.vue'
 import { EnumLogStatus } from '@/shared/enums'
 
-const appStore = useAppStore()
 const activeTab = ref('operation')
 
 // 两个 tab 共用一套分页状态，fetcher 按当前 tab 取不同接口
-const { list, total, loading, query, page, pageSize, fetch, search, reset, handlePageChange } = usePagedList({
+const { list, total, loading, query, page, pageSize, search, reset, handlePageChange } = usePagedList({
   fetcher: (params) =>
     activeTab.value === 'operation' ? getOperationLogList(params) : getLoginLogList(params),
   query: { keyword: '' },
@@ -92,22 +89,15 @@ const handleReset = reset
 function handleTabChange() {
   search()
 }
-
-function handleClear() {
-  ElMessageBox.confirm('确定清空所有操作日志？此操作不可恢复', '警告', { type: 'error' })
-    .then(async () => {
-      await clearOperationLog()
-      ElMessage.success('清空成功')
-      fetch()
-    })
-    .catch(() => {})
-}
-
 </script>
 
 <style scoped>
 .toolbar {
   margin-bottom: 16px;
+}
+.retention {
+  color: #909399;
+  font-size: 13px;
 }
 .pagination {
   margin-top: 16px;

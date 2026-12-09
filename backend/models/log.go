@@ -15,7 +15,7 @@ type OperationLog struct {
 	ReqBody   string `gorm:"type:text" json:"req_body"`  // 请求体
 	RespCode  int    `json:"resp_code"`                  // 响应状态码
 	Duration  int64  `json:"duration"`                   // 耗时(ms)
-	Status    int    `gorm:"default:1" json:"status"`    // 1:成功 0:失败
+	Status    int    `json:"status"`                     // 1:成功 0:失败
 	ErrorMsg  string `gorm:"size:1000" json:"error_msg"` // 错误信息
 }
 

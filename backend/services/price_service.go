@@ -154,14 +154,23 @@ func SubmitPurchasePrice(id uint) error {
 	return database.DB.Model(&head).Update("status", models.PriceStatusPending).Error
 }
 
-// ApprovePurchasePrice 审核通过：待审核 → 已生效，并把同品种同等级的旧生效价置为已失效。
+// ApprovePurchasePrice 审核通过（兼容旧调用，默认非超管）。
 func ApprovePurchasePrice(id, auditor uint) error {
+	return ApprovePurchasePriceAs(id, auditor, false)
+}
+
+// ApprovePurchasePriceAs 审核通过：待审核 → 已生效，并作废旧生效价。
+// 审核人不能是制单人（超管除外），确保定价与审核分离。
+func ApprovePurchasePriceAs(id, auditor uint, isAdmin bool) error {
 	var head models.PurchasePrice
 	if err := database.DB.First(&head, id).Error; err != nil {
 		return errors.New("价格表不存在")
 	}
 	if head.Status != models.PriceStatusPending {
 		return errors.New("只有待审核状态可以审批")
+	}
+	if head.CreatedBy == auditor && !isAdmin {
+		return errors.New("制单人与审核人不能是同一人（超管除外）")
 	}
 	items := make([]models.PurchasePriceItem, 0)
 	database.DB.Where("price_id = ?", id).Find(&items)

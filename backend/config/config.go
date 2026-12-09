@@ -18,6 +18,13 @@ type Config struct {
 	Database DatabaseConfig `yaml:"database"`
 	JWT      JWTConfig      `yaml:"jwt"`
 	Wechat   WechatConfig   `yaml:"wechat"`
+	Purchase PurchaseConfig `yaml:"purchase"`
+}
+
+// PurchaseConfig 收购业务参数。
+type PurchaseConfig struct {
+	// LargeWeightKg 单笔收购净重超过该值时进入主管审核，默认 5000kg（PRD BR-M2-05）。
+	LargeWeightKg float64 `yaml:"large_weight_kg"`
 }
 
 // WechatConfig 微信小程序登录配置（仅 mp-login 使用）
@@ -127,6 +134,9 @@ func init() {
 			AppID:  "",
 			Secret: "",
 		},
+		Purchase: PurchaseConfig{
+			LargeWeightKg: 5000,
+		},
 	}
 
 	// 尝试从 YAML 配置文件加载
@@ -154,6 +164,7 @@ func init() {
 			GlobalConfig.JWT.ExpireSeconds = i
 		}
 	}
+	GlobalConfig.Purchase.LargeWeightKg = largeWeightFromEnv(GlobalConfig.Purchase.LargeWeightKg)
 
 	// SQLite 相对路径解析（基于可执行文件目录）
 	if GlobalConfig.Database.Type == "sqlite" {
@@ -205,6 +216,9 @@ type yamlFile struct {
 		AppID  string `yaml:"app_id"`
 		Secret string `yaml:"secret"`
 	} `yaml:"wechat"`
+	Purchase struct {
+		LargeWeightKg float64 `yaml:"large_weight_kg"`
+	} `yaml:"purchase"`
 }
 
 // loadYAMLConfig 从 config.yaml 加载配置
@@ -295,6 +309,9 @@ func loadYAMLConfig() {
 	if yf.Wechat.Secret != "" {
 		GlobalConfig.Wechat.Secret = yf.Wechat.Secret
 	}
+	if yf.Purchase.LargeWeightKg > 0 {
+		GlobalConfig.Purchase.LargeWeightKg = yf.Purchase.LargeWeightKg
+	}
 
 	log.Printf("已加载配置文件: %s", configPath)
 }
@@ -321,4 +338,14 @@ func resolveDSN(dsn string) string {
 	resolved := filepath.Join(execDir, dsn)
 	log.Printf("数据库路径: %s", resolved)
 	return resolved
+}
+
+// largeWeightFromEnv 读取大额收购阈值环境变量；非法或非正数时回退默认值。
+func largeWeightFromEnv(fallback float64) float64 {
+	if v := os.Getenv("QM_ERP_PURCHASE_LARGE_WEIGHT_KG"); v != "" {
+		if f, err := strconv.ParseFloat(v, 64); err == nil && f > 0 {
+			return f
+		}
+	}
+	return fallback
 }

@@ -1,11 +1,13 @@
 package main
 
 import (
+	"log"
 	"qm-erp/config"
 	"qm-erp/database"
 	"qm-erp/middleware"
 	"qm-erp/router"
-	"log"
+	"qm-erp/services"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -16,6 +18,9 @@ func main() {
 
 	// 初始化数据库
 	database.Init()
+
+	// 过期批次启动扫描 + 每日自动冻结（PRD BR-M5-03）
+	services.StartExpiryWatcher(24 * time.Hour)
 
 	// 创建Gin引擎
 	r := gin.New()

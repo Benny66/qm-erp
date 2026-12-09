@@ -43,8 +43,9 @@
             <el-tag :type="row.status === 1 ? 'success' : 'info'" size="small">{{ row.status === 1 ? '启用' : '停用' }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="230" fixed="right">
+        <el-table-column label="操作" width="300" fixed="right">
           <template #default="{ row }">
+            <el-button size="small" @click="openArchive(row)">档案</el-button>
             <el-button v-permission="'suppliers:edit'" size="small" @click="openEdit(row)">编辑</el-button>
             <el-button v-permission="'suppliers:edit'" size="small" @click="toggleStatus(row)">{{ row.status === 1 ? '停用' : '启用' }}</el-button>
             <el-button v-permission="'suppliers:delete'" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
@@ -133,6 +134,98 @@
         <el-button type="primary" :loading="submitting" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
+
+    <!-- 供应商档案：资质附件 + 评估记录 -->
+    <el-drawer v-model="archiveVisible" :title="`供应商档案：${archiveSupplier?.name || ''}`" size="760px">
+      <el-tabs v-model="archiveTab">
+        <el-tab-pane label="资质附件" name="attachments">
+          <el-upload
+            v-permission="'suppliers:edit'"
+            :show-file-list="false"
+            :http-request="handleQualificationUpload"
+            accept=".jpg,.jpeg,.png,.pdf"
+            class="upload-row"
+          >
+            <el-button type="primary" size="small">上传资质附件</el-button>
+          </el-upload>
+          <el-table :data="qualificationFiles" border size="small" empty-text="暂无资质附件">
+            <el-table-column prop="file_name" label="文件名" min-width="220" />
+            <el-table-column label="大小" width="100">
+              <template #default="{ row }">{{ (row.file_size / 1024).toFixed(1) }} KB</template>
+            </el-table-column>
+            <el-table-column label="操作" width="90">
+              <template #default="{ row }">
+                <el-button size="small" @click="handleDownload(row)">下载</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+
+        <el-tab-pane label="评估记录" name="evaluations">
+          <el-button v-permission="'suppliers:edit'" type="primary" size="small" class="upload-row" @click="openEvaluation">
+            新增评估
+          </el-button>
+          <el-table :data="evaluations" border size="small" empty-text="暂无评估记录">
+            <el-table-column label="评估日期" width="110">
+              <template #default="{ row }">{{ String(row.evaluated_at || '').slice(0, 10) }}</template>
+            </el-table-column>
+            <el-table-column prop="conclusion" label="结论" width="90" />
+            <el-table-column prop="evaluator_name" label="评估人" width="100" />
+            <el-table-column prop="remark" label="说明" min-width="180" show-overflow-tooltip />
+            <el-table-column label="操作" width="100">
+              <template #default="{ row }">
+                <el-button size="small" @click="openEvalAttachments(row)">附件</el-button>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
+    </el-drawer>
+
+    <!-- 新增评估 -->
+    <el-dialog v-model="evaluationVisible" title="新增供应商评估" width="480px">
+      <el-form :model="evaluationForm" label-width="90px">
+        <el-form-item label="评估日期" required>
+          <el-date-picker v-model="evaluationForm.evaluated_at" type="date" value-format="YYYY-MM-DD" style="width: 100%" />
+        </el-form-item>
+        <el-form-item label="评估结论" required>
+          <el-select v-model="evaluationForm.conclusion" style="width: 100%">
+            <el-option v-for="a in assessments" :key="a" :label="a" :value="a" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="评估说明">
+          <el-input v-model="evaluationForm.remark" type="textarea" :rows="3" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="evaluationVisible = false">取消</el-button>
+        <el-button type="primary" :loading="submitting" @click="submitEvaluation">保存</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 评估附件 -->
+    <el-dialog v-model="evalAttachVisible" title="评估附件" width="520px">
+      <el-upload
+        v-permission="'suppliers:edit'"
+        :show-file-list="false"
+        :http-request="handleEvalUpload"
+        accept=".jpg,.jpeg,.png,.pdf"
+        class="upload-row"
+      >
+        <el-button type="primary" size="small">上传附件</el-button>
+      </el-upload>
+      <el-table :data="evalAttachments" border size="small" empty-text="暂无附件">
+        <el-table-column prop="file_name" label="文件名" min-width="200" />
+        <el-table-column label="大小" width="90">
+          <template #default="{ row }">{{ (row.file_size / 1024).toFixed(1) }} KB</template>
+        </el-table-column>
+        <el-table-column label="操作" width="80">
+          <template #default="{ row }">
+            <el-button size="small" @click="handleDownload(row)">下载</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 
@@ -143,7 +236,8 @@ import { usePagedList } from '@/composables/usePagedList'
 import { saveResponseFile, toUploadFormData } from '@/utils/file'
 import {
   getSupplierList, createSupplier, updateSupplier, deleteSupplier, setSupplierStatus,
-  getSupplierTemplate, importSuppliers,
+  getSupplierTemplate, importSuppliers, getSupplierEvaluations, createSupplierEvaluation,
+  getAttachments, uploadAttachment, downloadAttachment,
 } from '@/api'
 
 const types = ['农户', '合作社', '中间商', '企业供应商']
@@ -235,10 +329,97 @@ async function handleImport(option) {
     // 逐行错误由拦截器提示
   }
 }
+
+// ===== 供应商档案：资质附件 / 评估记录 =====
+const archiveVisible = ref(false)
+const archiveSupplier = ref(null)
+const archiveTab = ref('attachments')
+const qualificationFiles = ref([])
+const evaluations = ref([])
+const evaluationVisible = ref(false)
+const evaluationForm = reactive({ evaluated_at: '', conclusion: '合格', remark: '' })
+const evalAttachVisible = ref(false)
+const evalTarget = ref(null)
+const evalAttachments = ref([])
+
+async function openArchive(row) {
+  archiveSupplier.value = row
+  archiveTab.value = 'attachments'
+  archiveVisible.value = true
+  qualificationFiles.value = []
+  evaluations.value = []
+  await Promise.all([loadQualificationFiles(row.id), loadEvaluations(row.id)])
+}
+
+async function loadQualificationFiles(supplierId) {
+  const res = await getAttachments({ owner_type: 'supplier', owner_id: supplierId })
+  qualificationFiles.value = Array.isArray(res?.data) ? res.data : []
+}
+
+async function loadEvaluations(supplierId) {
+  const res = await getSupplierEvaluations(supplierId)
+  evaluations.value = Array.isArray(res?.data) ? res.data : []
+}
+
+async function handleQualificationUpload(option) {
+  await uploadAttachment(toUploadFormData(option.file, {
+    owner_type: 'supplier',
+    owner_id: archiveSupplier.value.id,
+  }))
+  ElMessage.success('资质附件已上传')
+  await loadQualificationFiles(archiveSupplier.value.id)
+}
+
+function openEvaluation() {
+  const today = new Date().toISOString().slice(0, 10)
+  Object.assign(evaluationForm, { evaluated_at: today, conclusion: '合格', remark: '' })
+  evaluationVisible.value = true
+}
+
+async function submitEvaluation() {
+  if (!evaluationForm.evaluated_at) return ElMessage.warning('请选择评估日期')
+  submitting.value = true
+  try {
+    await createSupplierEvaluation(archiveSupplier.value.id, { ...evaluationForm })
+    ElMessage.success('评估记录已保存')
+    evaluationVisible.value = false
+    await loadEvaluations(archiveSupplier.value.id)
+  } finally {
+    submitting.value = false
+  }
+}
+
+async function openEvalAttachments(row) {
+  evalTarget.value = row
+  evalAttachVisible.value = true
+  evalAttachments.value = []
+  const res = await getAttachments({ owner_type: 'supplier_evaluation', owner_id: row.id })
+  evalAttachments.value = Array.isArray(res?.data) ? res.data : []
+}
+
+async function handleEvalUpload(option) {
+  await uploadAttachment(toUploadFormData(option.file, {
+    owner_type: 'supplier_evaluation',
+    owner_id: evalTarget.value.id,
+  }))
+  ElMessage.success('评估附件已上传')
+  await openEvalAttachments(evalTarget.value)
+}
+
+async function handleDownload(file) {
+  const res = await downloadAttachment(file.id)
+  const url = URL.createObjectURL(new Blob([res.data]))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = file.file_name
+  a.click()
+  URL.revokeObjectURL(url)
+}
 </script>
 
 <style scoped>
 .toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
 .spacer { flex: 1; }
 .pager { margin-top: 16px; justify-content: flex-end; }
+.upload-row { margin-bottom: 12px; }
 </style>

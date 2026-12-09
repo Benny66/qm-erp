@@ -31,6 +31,10 @@ jwt:
   secret: "57e545df0f18a6f8719509bec85ce65af662935c90ba48142f001e0997de9f62"
   expire_seconds: 3600
 
+purchase:
+  # 单笔收购净重超过该值（kg）进入主管审核，默认 5000（PRD BR-M2-05）
+  large_weight_kg: 5000
+
 # 微信小程序登录配置（仅当需要 mp-login 时填写，由具体项目按需启用）
 #
 # 刻意不接入环境变量覆盖通道（与 app 品牌段一致）：
