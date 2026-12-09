@@ -72,5 +72,5 @@
 - [x] 8.2 收购链路冒烟脚本 `backend/scripts/smoke-purchase.sh` 并接入 Makefile：登录 → 建供应商 → 建价格 → 开单 → 审核 → 验收 → 批次查询 → 盘点 → 导出
 - [x] 8.3 Go 测试补齐：净重与斤换算、取价回退、改价阈值、幂等、状态机、仓库范围、盘点调整，覆盖关键分支
 - [x] 8.4 三端构建与静态检查：`make test`、`make lint`、`make smoke`、`frontend/npm run build`、`mobile/npm run build`、`make smoke-mobile`
-- [ ] 8.5 UAT-01 验收清单：200 单模拟（20 拒收/10 降级）、进货查验导出、结算金额对账、离线 50 单演练，记录到 `docs/验收记录-I-1.md`
+- [x] 8.5 UAT-01 验收清单：200 单模拟（20 拒收/10 降级）、进货查验导出、结算金额对账、离线 50 单演练（H5 断网模拟；真机待业务方），记录到 `docs/验收记录-I-1.md`
 - [x] 8.6 文档更新：`docs/map.md` 导航、`README.md` 功能清单、`contracts/openapi.yaml` 复盘、`openspec` 状态同步

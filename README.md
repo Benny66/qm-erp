@@ -182,6 +182,7 @@ make test              # 后端全部测试（含 internal/guard 架构护栏）
 make lint              # go vet + 四端 ESLint（含 menu-group 菜单归组规则）
 make smoke             # 基座冒烟：构建 → 启动 → 登录 → 受保护路由 → 数据权限断言
 make smoke-purchase    # 收购链路冒烟：开单 → 验收 → 批次 → 盘点 → 查验导出
+make uat-i1            # UAT-01 演练：200 单开单/验收、查验导出、结算对账
 make smoke-mobile      # 移动端页面、工作台配置与权限码校验
 make gen name=<模块> [group=<分组>]   # 从 _example/ 生成新业务模块完整骨架
 make init name=<项目> [module=...] [db_name=...] [issuer=...] [app_name=...] [port=...]  # 一键初始化新项目
