@@ -334,6 +334,7 @@ var businessRoleSeeds = []roleSeed{
 		Code: "purchase_manager", Name: "采购/收购主管", Description: "定价、供应商管理、结算审核",
 		Perms: []string{
 			"materials:view", "suppliers:view", "suppliers:create", "suppliers:edit", "suppliers:delete",
+			"warehouses:view", "pools:view",
 			"purchase_prices:view", "purchase_prices:create", "purchase_prices:edit", "purchase_prices:delete",
 			"purchase_receipts:view", "purchase_receipts:create", "purchase_receipts:edit",
 			"purchase_receipts:audit", "purchase_receipts:void", "purchase_receipts:export", "purchase_receipts:settle",

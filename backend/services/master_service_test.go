@@ -135,6 +135,12 @@ func Test_PriceApproveAndResolve(t *testing.T) {
 		t.Fatalf("应取到价格库 5 元，实际 %+v", quote)
 	}
 
+	// 客户端以 UTC 时间戳开单（移动端 ISO Z），仍应按本地业务日取到当天价格。
+	utcNoon := time.Date(day.Year(), day.Month(), day.Day(), 12, 0, 0, 0, time.Local).UTC()
+	if _, err := ResolvePrice("青竹梅", models.GradeFirst, utcNoon, 0, 0); err != nil {
+		t.Fatalf("UTC 时间戳取价失败: %v", err)
+	}
+
 	// 手工价偏离 20% > 阈值 10% → 待审批
 	manual, err := ResolvePrice("青竹梅", models.GradeFirst, day, 6, 0)
 	if err != nil {

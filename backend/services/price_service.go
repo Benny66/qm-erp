@@ -300,8 +300,8 @@ func effectivePriceExact(variety, grade string, at time.Time) (float64, uint, fl
 	err := database.DB.Table("purchase_price_items AS i").
 		Select("p.id AS price_id, i.unit_price, i.deviation_threshold AS threshold").
 		Joins("JOIN purchase_prices AS p ON p.id = i.price_id").
-		Where("p.status = ? AND p.effective_date <= ? AND i.variety = ? AND i.grade = ?",
-			models.PriceStatusEffective, normalizeDate(at), variety, grade).
+		Where("p.status = ? AND DATE(p.effective_date) <= DATE(?) AND i.variety = ? AND i.grade = ?",
+			models.PriceStatusEffective, normalizeDate(at).Format("2006-01-02"), variety, grade).
 		Order("p.effective_date DESC, p.id DESC").Limit(1).Scan(&row).Error
 	if err != nil {
 		return 0, 0, 0, err

@@ -35,7 +35,7 @@
           </div>
           <div class="card-sub">
             <span>{{ row.variety }} · {{ row.grade }} · {{ row.net_weight }} kg</span>
-            <span>{{ String(row.purchased_at || '').slice(5, 16).replace('T', ' ') }}</span>
+            <span>{{ formatTime(row.purchased_at) }}</span>
           </div>
         </div>
       </van-list>
@@ -59,8 +59,10 @@ const page = ref(1)
 const pageSize = 10
 const pending = ref(pendingCount())
 const syncing = ref(false)
+let requestSeq = 0
 
 async function fetchPage(reset = false) {
+  const seq = ++requestSeq
   if (reset) {
     page.value = 1
     finished.value = false
@@ -71,6 +73,7 @@ async function fetchPage(reset = false) {
     page_size: pageSize,
     status: activeStatus.value || undefined,
   })
+  if (seq !== requestSeq) return
   const rows = res?.data?.list || []
   list.value = reset ? rows : list.value.concat(rows)
   const total = res?.data?.total || 0
@@ -117,6 +120,14 @@ async function syncNow() {
   } finally {
     syncing.value = false
   }
+}
+
+function formatTime(v) {
+  if (!v) return ''
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return String(v).slice(5, 16).replace('T', ' ')
+  const p = (n) => String(n).padStart(2, '0')
+  return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
 function tagType(status) {
