@@ -43,10 +43,18 @@ const (
 	EntityStockIn         Entity = "stock_in"         // 入库单 RK，4 位
 	EntityStocktake       Entity = "stocktake"        // 盘点单 PD，4 位
 	EntityFreshBatch      Entity = "fresh_batch"      // 鲜果批次 XG，3 位
-	EntityPoolBatch       Entity = "pool_batch"       // 在池批次 ZC，3 位
+	EntityPoolBatch       Entity = "pool_batch"       // 在池批次 PC，3 位
+	EntityPoolAbnormal    Entity = "pool_abnormal"    // 池异常单 CZ，4 位
+	EntityPoolOutbound    Entity = "pool_outbound"    // 出池单 CC，4 位
+	EntityProductionOrder Entity = "production_order" // 生产工单 SC，4 位
+	EntityMaterialIssue   Entity = "material_issue"   // 领料单 LL，4 位
+	EntityWorkReport      Entity = "work_report"      // 报工单 BG，4 位
+	EntityInboundOrder    Entity = "inbound_order"    // 入库单 RI，4 位
+	EntityNonconformity   Entity = "nonconformity"    // 不合格处置 BH，4 位
 	EntityPlumBatch       Entity = "plum_batch"       // 梅坯批次 MP，3 位
+	EntityAuxBatch        Entity = "aux_batch"        // 辅料包材批次 FL，3 位
 	EntityFinishedBatch   Entity = "finished_batch"   // 成品批次 CP，3 位
-	EntityQCReport        Entity = "qc_report"        // 检验报告 QC，4 位（预留）
+	EntityQCReport        Entity = "qc_report"        // 检验单 JY，4 位
 )
 
 // serialSpec 单据类型的落库位置与前缀。三者在注册表里集中一处，调用方不再手写表名。

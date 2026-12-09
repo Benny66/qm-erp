@@ -488,7 +488,7 @@ paths:
         - {name: status, in: query, schema: {type: integer}}
       responses:
         '200': {description: 分页结果, content: {application/json: {schema: {$ref: '#/components/schemas/Response'}}}}
-        '403': {description: 无 materials:view}
+        '403': {description: '无 materials:view'}
     post:
       tags: [基础资料]
       summary: 新建物料（编码留空自动生成）
@@ -742,7 +742,7 @@ paths:
         - {name: id, in: path, required: true, schema: {type: integer}}
       responses:
         '200': {description: 结果}
-        '403': {description: 无 purchase_prices:audit}
+        '403': {description: '无 purchase_prices:audit'}
   /process-templates:
     get:
       tags: [基础资料]
@@ -999,7 +999,7 @@ paths:
       security: [{bearerAuth: []}]
       responses:
         '200': {description: 驾驶舱聚合数据}
-        '403': {description: 缺少 reports:view}
+        '403': {description: '缺少 reports:view'}
   /attachments:
     post:
       tags: [附件]
@@ -1049,3 +1049,375 @@ paths:
         - {name: end, in: query, required: true, schema: {type: string, format: date}}
       responses:
         '200': {description: 报表}
+
+# ==================== I-2 池、生产、质检、入库 ====================
+  /pools/board:
+    get:
+      tags: [池]
+      summary: 池位看板（池位 + 当前在池批次 + 异常数 + 四类预警）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: alert, in: query, schema: {type: string, enum: [overdue_turn, low_salt, due_out, abnormal]}}
+      responses:
+        '200': {description: 池位看板数组}
+  /pool-abnormals:
+    get:
+      tags: [池]
+      summary: 池异常单列表
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: status, in: query, schema: {type: string}}
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: page_size, in: query, schema: {type: integer}}
+      responses:
+        '200': {description: 异常单分页列表}
+  /pool-batches:
+    get:
+      tags: [池]
+      summary: 在池批次列表
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: status, in: query, schema: {type: string}}
+        - {name: keyword, in: query, schema: {type: string}}
+        - {name: pool_id, in: query, schema: {type: integer}}
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: page_size, in: query, schema: {type: integer}}
+      responses:
+        '200': {description: 分页列表}
+    post:
+      tags: [池]
+      summary: 鲜果入池
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pool_id, fresh_batch_ids, qtys]
+              properties:
+                pool_id: {type: integer}
+                fresh_batch_ids: {type: array, items: {type: integer}}
+                qtys: {type: array, items: {type: number}}
+                salt_qty: {type: number}
+                salt_ratio: {type: number}
+                lime_qty: {type: number}
+                alum_qty: {type: number}
+                pressed: {type: boolean}
+                stone_weight: {type: number}
+                in_at: {type: string, format: date}
+                expected_out_at: {type: string, format: date}
+                remark: {type: string}
+      responses:
+        '200': {description: 在池批次}
+  /pool-batches/{id}:
+    get:
+      tags: [池]
+      summary: 在池批次详情（来源/作业/异常/出池）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 详情}
+  /pool-batches/{id}/operations:
+    post:
+      tags: [池]
+      summary: 登记池内作业（翻池/补盐/巡池/清洗消毒）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 作业记录}
+  /pool-batches/operations/{id}/review:
+    put:
+      tags: [池]
+      summary: 作业复核
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已复核}
+  /pool-batches/{id}/abnormals:
+    post:
+      tags: [池]
+      summary: 登记池异常
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 异常单}
+  /pool-batches/abnormals/{id}/approve:
+    put:
+      tags: [池]
+      summary: 品控审批并关闭异常
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已关闭}
+  /pool-batches/{id}/outbound:
+    post:
+      tags: [池]
+      summary: 出池（未关闭异常/未完成质检拦截）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 出池单}
+  /pool-batches/{id}/inspections:
+    post:
+      tags: [质检]
+      summary: 发起在池过程检验
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 检验单}
+  /inventory/batches/{id}/qc-records:
+    get:
+      tags: [库存, 质检]
+      summary: 批次关联检验与不合格处置（批次详情反查）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 检验单与不合格处置列表}
+  /recipes:
+    get:
+      tags: [配方]
+      summary: 配方列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页列表}
+    post:
+      tags: [配方]
+      summary: 新建配方（草稿，版本自增）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 配方}
+  /recipes/{id}:
+    get:
+      tags: [配方]
+      summary: 配方详情（按保密等级脱敏）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 配方详情}
+  /recipes/{id}/submit:
+    put:
+      tags: [配方]
+      summary: 提交配方审核
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已提交}
+  /recipes/{id}/approve:
+    put:
+      tags: [配方]
+      summary: 配方审批生效（旧版本自动停用）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已生效}
+  /production-orders:
+    get:
+      tags: [生产]
+      summary: 生产工单列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页列表}
+    post:
+      tags: [生产]
+      summary: 新建生产工单
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 工单}
+  /production-orders/requirements:
+    get:
+      tags: [生产]
+      summary: 按配方展开领料需求与可用量
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: recipe_id, in: query, required: true, schema: {type: integer}}
+        - {name: plan_qty, in: query, schema: {type: number}}
+      responses:
+        '200': {description: 需求数组}
+  /production-orders/{id}:
+    get:
+      tags: [生产]
+      summary: 工单详情（工序/领料/报工）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 详情}
+  /production-orders/{id}/issue:
+    post:
+      tags: [生产]
+      summary: 按 BOM 发料（先入先出，四类拦截）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 领料单}
+  /production-orders/{id}/report:
+    post:
+      tags: [生产]
+      summary: 工序报工
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 报工单}
+  /production-orders/{id}/status:
+    put:
+      tags: [生产]
+      summary: 工单下达/关闭
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 状态已更新}
+  /production-orders/{id}/inbound:
+    post:
+      tags: [生产]
+      summary: 工单产出入库（必须过程检验合格）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 入库单}
+  /qc-items:
+    get:
+      tags: [质检]
+      summary: 检验项目库
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 项目数组}
+    post:
+      tags: [质检]
+      summary: 新增检验项目
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 项目}
+  /qc-items/{id}:
+    put:
+      tags: [质检]
+      summary: 修改检验项目
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已更新}
+  /qc-schemes:
+    get:
+      tags: [质检]
+      summary: 检验方案列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页列表}
+    post:
+      tags: [质检]
+      summary: 新建检验方案（版本化）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 方案}
+  /qc-schemes/{id}:
+    get:
+      tags: [质检]
+      summary: 检验方案详情
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 方案+项目}
+  /qc-schemes/{id}/submit:
+    put:
+      tags: [质检]
+      summary: 提交方案审核
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已提交}
+  /qc-schemes/{id}/approve:
+    put:
+      tags: [质检]
+      summary: 方案生效（生效后不可改）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已生效}
+  /qc-inspections:
+    get:
+      tags: [质检]
+      summary: 检验单列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页列表}
+    post:
+      tags: [质检]
+      summary: 发起检验（锁定方案版本）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 检验单}
+  /qc-inspections/{id}:
+    get:
+      tags: [质检]
+      summary: 检验单详情
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 检验值+不合格单}
+  /qc-inspections/{id}:
+    put:
+      tags: [质检]
+      summary: 录入检验值
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已保存}
+  /qc-inspections/{id}/complete:
+    put:
+      tags: [质检]
+      summary: 汇总判定（不合格自动冻结批次并生成处置单）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 判定结果}
+  /qc-inspections/{id}/approve:
+    put:
+      tags: [质检]
+      summary: 检验复核/让步接收
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已复核}
+  /nonconformities:
+    get:
+      tags: [质检]
+      summary: 不合格处置列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页列表}
+  /nonconformities/{id}/approve:
+    put:
+      tags: [质检]
+      summary: 不合格处置审批（报废/退回需二次审批）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已审批}
+  /inbound-orders:
+    get:
+      tags: [库存]
+      summary: 入库单列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页列表}
+    post:
+      tags: [库存]
+      summary: 新建入库单（草稿）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 入库单}
+  /inbound-orders/{id}:
+    get:
+      tags: [库存]
+      summary: 入库单详情
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 单头+明细}
+  /inbound-orders/{id}/confirm:
+    put:
+      tags: [库存]
+      summary: 确认入库（生成批次、流水与追溯关系）
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: 已入库}

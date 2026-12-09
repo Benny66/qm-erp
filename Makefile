@@ -1,7 +1,7 @@
 # Base 脚手架统一入口：AI 只需记住 make <target>，无需记忆零散脚本路径。
 # 目标：test / lint / smoke / gen / build / dev
 
-.PHONY: test lint smoke smoke-guide smoke-list smoke-shared smoke-report smoke-dev smoke-mobile smoke-workbench smoke-purchase smoke-approvals uat-i1 sync-shared gen init build dev dev-backend dev-frontend dev-mp build-mp
+.PHONY: test lint smoke smoke-i2 uat-i2 smoke-guide smoke-list smoke-shared smoke-report smoke-dev smoke-mobile smoke-workbench smoke-purchase smoke-approvals uat-i1 sync-shared gen init build dev dev-backend dev-frontend dev-mp build-mp
 
 # 后端全部测试（含 internal/guard 架构护栏）
 test:
@@ -29,6 +29,12 @@ smoke-approvals:
 # UAT-01 演练：200 单开单/验收、进货查验导出、结算金额对账（临时库）
 uat-i1:
 	backend/scripts/uat-i1.sh
+
+smoke-i2:
+	backend/scripts/smoke-i2.sh
+
+uat-i2:
+	backend/scripts/uat-i2.sh
 
 # 引导内容表校验：frontend/src/guide/flows.js 的 route/target/permission 必须真实存在
 smoke-guide:

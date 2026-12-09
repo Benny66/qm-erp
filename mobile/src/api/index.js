@@ -31,3 +31,17 @@ export const syncReceipts = (items) => request.post('/purchase-receipts/sync', {
 export const getSupplierOptions = (params) => request.get('/suppliers/options', { params })
 export const getMaterialOptions = (params) => request.get('/materials/options', { params })
 export const quotePrice = (params) => request.get('/purchase-prices/quote', { params })
+
+// I-2 池与生产
+export const getPoolBatchList = (params) => request.get('/pool-batches', { params })
+export const getPoolBatch = (id) => request.get(`/pool-batches/${id}`)
+export const addPoolOperation = (id, data) => request.post(`/pool-batches/${id}/operations`, data)
+export const createPoolInspection = (id) => request.post(`/pool-batches/${id}/inspections`)
+export const getWorkOrderList = (params) => request.get('/production-orders', { params })
+export const getWorkOrder = (id) => request.get(`/production-orders/${id}`)
+export const reportWorkOrder = (id, data) => request.post(`/production-orders/${id}/report`, data)
+export const getPoolOptions = (params) => request.get('/pools/options', { params })
+export const createPoolBatch = (data) => request.post('/pool-batches', data)
+export const createPoolOutbound = (id, data) => request.post(`/pool-batches/${id}/outbound`, data)
+export const getInventoryBatchList = (params) => request.get('/inventory/batches', { params })
+export const createPoolAbnormal = (id, data) => request.post(`/pool-batches/${id}/abnormals`, data)

@@ -189,12 +189,12 @@ func SetupRouter(r *gin.Engine) {
 
 	poolGroup := protected.Group("/pools")
 	{
-		poolGroup.GET("", middleware.PermissionRequired("pools:view"), controllers.GetPoolList)
-		poolGroup.GET("/options", middleware.PermissionRequired("pools:view"), controllers.GetPoolOptions)
-		poolGroup.GET("/stats", middleware.PermissionRequired("pools:view"), controllers.GetPoolStats)
-		poolGroup.GET("/import-template", middleware.PermissionRequired("pools:view"), controllers.GetPoolImportTemplate)
+		poolGroup.GET("", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolList)
+		poolGroup.GET("/options", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolOptions)
+		poolGroup.GET("/stats", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolStats)
+		poolGroup.GET("/import-template", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolImportTemplate)
 		poolGroup.POST("/import", middleware.PermissionRequired("pools:create"), controllers.ImportPools)
-		poolGroup.GET("/:id", middleware.PermissionRequired("pools:view"), controllers.GetPool)
+		poolGroup.GET("/:id", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPool)
 		poolGroup.POST("", middleware.PermissionRequired("pools:create"), controllers.CreatePool)
 		poolGroup.PUT("/:id", middleware.PermissionRequired("pools:edit"), controllers.UpdatePool)
 		poolGroup.DELETE("/:id", middleware.PermissionRequired("pools:delete"), controllers.DeletePool)
@@ -242,6 +242,7 @@ func SetupRouter(r *gin.Engine) {
 		inventoryGroup.GET("/batches", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetInventoryBatchList)
 		inventoryGroup.GET("/batches/export", middleware.PermissionRequired("inventory:export"), middleware.DataScope("inventory"), controllers.ExportInventoryBatches)
 		inventoryGroup.GET("/batches/:id", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetInventoryBatch)
+		inventoryGroup.GET("/batches/:id/qc-records", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetBatchQcRecords)
 		inventoryGroup.PUT("/batches/:id/freeze", middleware.PermissionRequired("inventory:freeze"), controllers.FreezeInventoryBatch)
 		inventoryGroup.GET("/checks", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetInventoryCheckList)
 		inventoryGroup.POST("/checks", middleware.PermissionRequired("inventory:check"), controllers.CreateInventoryCheck)
@@ -250,6 +251,82 @@ func SetupRouter(r *gin.Engine) {
 		inventoryGroup.PUT("/checks/:id/approve", middleware.PermissionRequired("inventory:check"), controllers.ApproveInventoryCheck)
 		inventoryGroup.GET("/initial-template", middleware.PermissionRequired("inventory:import"), controllers.GetInitialBatchTemplate)
 		inventoryGroup.POST("/initial-import", middleware.PermissionRequired("inventory:import"), controllers.ImportInitialBatches)
+	}
+
+	// ==================== I-2 池与在制品 ====================
+	protected.GET("/pools/board", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolBoard)
+	protected.GET("/pool-abnormals", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolAbnormals)
+	poolBatchGroup := protected.Group("/pool-batches")
+	{
+		poolBatchGroup.GET("", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolBatchList)
+		poolBatchGroup.GET("/:id", middleware.PermissionRequired("pools:view"), middleware.DataScope("pools"), controllers.GetPoolBatch)
+		poolBatchGroup.POST("", middleware.PermissionRequired("pools:edit"), controllers.CreatePoolBatch)
+		poolBatchGroup.POST("/:id/operations", middleware.PermissionRequired("pools:edit"), controllers.AddPoolOperation)
+		poolBatchGroup.PUT("/operations/:id/review", middleware.PermissionRequired("pools:approve"), controllers.ReviewPoolOperation)
+		poolBatchGroup.POST("/:id/abnormals", middleware.PermissionRequired("pools:edit"), controllers.CreatePoolAbnormal)
+		poolBatchGroup.PUT("/abnormals/:id/approve", middleware.PermissionRequired("pools:approve"), controllers.ApprovePoolAbnormal)
+		poolBatchGroup.POST("/:id/outbound", middleware.PermissionRequired("pools:edit"), controllers.CreatePoolOutbound)
+		poolBatchGroup.POST("/:id/inspections", middleware.PermissionRequired("qc_inspections:create"), controllers.CreatePoolInspection)
+	}
+
+	// ==================== I-2 配方与生产 ====================
+	recipeGroup := protected.Group("/recipes")
+	{
+		recipeGroup.GET("", middleware.PermissionRequired("recipes:view"), middleware.DataScope("recipes"), controllers.GetRecipeList)
+		recipeGroup.GET("/:id", middleware.PermissionRequired("recipes:view"), middleware.DataScope("recipes"), controllers.GetRecipe)
+		recipeGroup.POST("", middleware.PermissionRequired("recipes:create"), controllers.CreateRecipe)
+		recipeGroup.PUT("/:id/submit", middleware.PermissionRequired("recipes:edit"), controllers.SubmitRecipe)
+		recipeGroup.PUT("/:id/approve", middleware.PermissionRequired("recipes:approve"), controllers.ApproveRecipe)
+	}
+	workOrderGroup := protected.Group("/production-orders")
+	{
+		workOrderGroup.GET("", middleware.PermissionRequired("production_orders:view"), middleware.DataScope("production_orders"), controllers.GetWorkOrderList)
+		workOrderGroup.GET("/requirements", middleware.PermissionRequired("production_orders:view"), middleware.DataScope("production_orders"), controllers.GetRequirementPreview)
+		workOrderGroup.GET("/:id", middleware.PermissionRequired("production_orders:view"), middleware.DataScope("production_orders"), controllers.GetWorkOrder)
+		workOrderGroup.POST("", middleware.PermissionRequired("production_orders:create"), controllers.CreateWorkOrder)
+		workOrderGroup.POST("/:id/issue", middleware.PermissionRequired("production_orders:issue"), controllers.IssueWorkOrder)
+		workOrderGroup.POST("/:id/report", middleware.PermissionRequired("production_orders:report"), controllers.ReportWorkOrder)
+		workOrderGroup.PUT("/:id/status", middleware.PermissionRequired("production_orders:edit"), controllers.ChangeWorkOrderStatus)
+		workOrderGroup.POST("/:id/inbound", middleware.PermissionRequired("inbound_orders:create"), controllers.WorkOrderInbound)
+	}
+
+	// ==================== I-2 质检 ====================
+	qcItemGroup := protected.Group("/qc-items")
+	{
+		qcItemGroup.GET("", middleware.PermissionRequired("qc_items:view"), middleware.DataScope("qc_items"), controllers.GetQcItemList)
+		qcItemGroup.POST("", middleware.PermissionRequired("qc_items:edit"), controllers.CreateQcItem)
+		qcItemGroup.PUT("/:id", middleware.PermissionRequired("qc_items:edit"), controllers.UpdateQcItem)
+	}
+	qcSchemeGroup := protected.Group("/qc-schemes")
+	{
+		qcSchemeGroup.GET("", middleware.PermissionRequired("qc_schemes:view"), middleware.DataScope("qc_schemes"), controllers.GetQcSchemeList)
+		qcSchemeGroup.GET("/:id", middleware.PermissionRequired("qc_schemes:view"), middleware.DataScope("qc_schemes"), controllers.GetQcScheme)
+		qcSchemeGroup.POST("", middleware.PermissionRequired("qc_schemes:edit"), controllers.CreateQcScheme)
+		qcSchemeGroup.PUT("/:id/submit", middleware.PermissionRequired("qc_schemes:edit"), controllers.SubmitQcScheme)
+		qcSchemeGroup.PUT("/:id/approve", middleware.PermissionRequired("qc_schemes:approve"), controllers.ApproveQcScheme)
+	}
+	inspectionGroup := protected.Group("/qc-inspections")
+	{
+		inspectionGroup.GET("", middleware.PermissionRequired("qc_inspections:view"), middleware.DataScope("qc_inspections"), controllers.GetInspectionList)
+		inspectionGroup.GET("/:id", middleware.PermissionRequired("qc_inspections:view"), middleware.DataScope("qc_inspections"), controllers.GetInspection)
+		inspectionGroup.POST("", middleware.PermissionRequired("qc_inspections:create"), controllers.CreateInspection)
+		inspectionGroup.PUT("/:id", middleware.PermissionRequired("qc_inspections:edit"), controllers.SaveInspection)
+		inspectionGroup.PUT("/:id/complete", middleware.PermissionRequired("qc_inspections:edit"), controllers.CompleteInspection)
+		inspectionGroup.PUT("/:id/approve", middleware.PermissionRequired("qc_inspections:approve"), controllers.ApproveInspection)
+	}
+	nonconformityGroup := protected.Group("/nonconformities")
+	{
+		nonconformityGroup.GET("", middleware.PermissionRequired("nonconformities:view"), middleware.DataScope("nonconformities"), controllers.GetNonconformityList)
+		nonconformityGroup.PUT("/:id/approve", middleware.PermissionRequired("nonconformities:approve"), controllers.ApproveNonconformity)
+	}
+
+	// ==================== I-2 入库单 ====================
+	inboundGroup := protected.Group("/inbound-orders")
+	{
+		inboundGroup.GET("", middleware.PermissionRequired("inbound_orders:view"), middleware.DataScope("inbound_orders"), controllers.GetInboundList)
+		inboundGroup.GET("/:id", middleware.PermissionRequired("inbound_orders:view"), middleware.DataScope("inbound_orders"), controllers.GetInbound)
+		inboundGroup.POST("", middleware.PermissionRequired("inbound_orders:create"), controllers.CreateInbound)
+		inboundGroup.PUT("/:id/confirm", middleware.PermissionRequired("inbound_orders:edit"), controllers.ConfirmInbound)
 	}
 
 	// ==================== I-1 鲜果收购 ====================

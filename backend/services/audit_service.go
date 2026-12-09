@@ -119,3 +119,14 @@ func RecordAudit(entity string, entityID uint, docNo, action string, op ChangeOp
 	return RecordChanges(database.DB, entity, entityID, docNo,
 		[]FieldChange{{Field: "operation", Old: nil, New: action}}, op)
 }
+
+// RecordAuditTx 事务内审计。禁止在事务内调用 RecordAudit（会另开连接触发 SQLite 锁）。
+func RecordAuditTx(tx *gorm.DB, entity string, entityID uint, docNo, action string, op ChangeOperator) error {
+	if tx == nil {
+		return fmt.Errorf("RecordAuditTx 必须在事务内调用")
+	}
+	if entityID == 0 {
+		return fmt.Errorf("RecordAuditTx: entityID 不能为空")
+	}
+	return RecordChanges(tx, entity, entityID, docNo, []FieldChange{{Field: "operation", Old: nil, New: action}}, op)
+}

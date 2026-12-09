@@ -103,3 +103,19 @@ make gen name=<模块名> group=<分组 path>     # 生成新模块骨架（注�
 | 规格与进度真源 | `openspec/changes/mvp-i1-foundation-purchase/{proposal,design,tasks}.md` 与 `specs/`；补齐变更 `openspec/changes/i1-gap-closure/` |
 | 验收证据 | `docs/验收记录-I-1.md`、`docs/验收截图-i1-gap-closure/`、`backend/scripts/{smoke-purchase,smoke-approvals,uat-i1}.sh` |
 
+## I-2 业务模块（i2-pool-production）
+
+| 我要找 | 去这里 |
+|---|---|
+| 池批次/作业/异常/出池 | `backend/services/pool_service.go`、`controllers/pool.go` |
+| 池看板聚合与四类预警 | `backend/services/i2_board_service.go`、`frontend/src/views/production/pool/index.vue` |
+| 配方/工单/领料/报工 | `backend/services/production_service.go`、`controllers/production.go` |
+| 检验项目/方案/检验单/不合格 | `backend/services/quality_service.go`、`controllers/quality.go` |
+| 梅坯与辅料入库 | `backend/services/inbound_service.go`、`controllers/inbound.go` |
+| 四类出库拦截与批次扣减 | `backend/services/i2_inventory.go` |
+| I-2 模型与单号 | `backend/models/i2.go`、`backend/services/serial_qm.go` |
+| PC 页面 | `frontend/src/views/production/`、`frontend/src/views/quality/` |
+| 移动端 | `mobile/src/views/production/{Pool,PoolIn,PoolOut,Report}.vue` |
+| 验收脚本 | `backend/scripts/{uat-i2,smoke-i2}.sh` |
+| 验收证据 | `docs/验收记录-I-2.md`、`docs/验收截图-i2-pool-production/` |
+

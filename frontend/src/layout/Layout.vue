@@ -136,6 +136,7 @@ const menus = computed(() => {
     if (!Array.isArray(group.children) || group.children.length === 0) continue
     const leaves = group.children
       .filter((item) => {
+        if (item.meta && item.meta.hidden) return false
         const code = item.meta && item.meta.permission
         return !code || appStore.hasPermission(code)
       })

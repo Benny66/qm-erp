@@ -105,6 +105,22 @@
           <el-table-column prop="after_qty" label="结存" width="90" align="right" />
           <el-table-column prop="doc_no" label="单据号" min-width="140" />
         </el-table>
+        <h4 class="sub-title">质检与不合格处置</h4>
+        <el-table :data="qcRecords.inspections" border size="small" max-height="240">
+          <el-table-column prop="serial_no" label="检验单" width="150" />
+          <el-table-column prop="inspection_type" label="类型" width="100" />
+          <el-table-column prop="status" label="状态" width="90" />
+          <el-table-column prop="conclusion" label="结论" width="90" />
+          <el-table-column prop="created_at" label="发起时间" width="150">
+            <template #default="{ row }">{{ String(row.created_at).replace('T', ' ').slice(0, 16) }}</template>
+          </el-table-column>
+        </el-table>
+        <el-table :data="qcRecords.nonconformities" border size="small" max-height="240" style="margin-top: 8px">
+          <el-table-column prop="serial_no" label="处置单" width="150" />
+          <el-table-column prop="reason" label="原因" min-width="180" show-overflow-tooltip />
+          <el-table-column prop="disposal" label="处置" width="100" />
+          <el-table-column prop="status" label="状态" width="90" />
+        </el-table>
       </template>
     </el-drawer>
   </div>
@@ -117,7 +133,7 @@ import { usePagedList } from '@/composables/usePagedList'
 import { saveResponseFile } from '@/utils/file'
 import {
   getInventoryBatchList, getInventoryBatch, freezeInventoryBatch, exportInventoryBatches,
-  getMaterialOptions, getWarehouseOptions,
+  getMaterialOptions, getWarehouseOptions, getBatchQcRecords,
 } from '@/api'
 
 const qcStatuses = ['待检', '合格', '不合格', '让步接收']
@@ -140,10 +156,12 @@ onMounted(async () => {
 
 const detailVisible = ref(false)
 const detail = ref(null)
+const qcRecords = ref({ inspections: [], nonconformities: [] })
 
 async function openDetail(row) {
-  const res = await getInventoryBatch(row.id)
+  const [res, qc] = await Promise.all([getInventoryBatch(row.id), getBatchQcRecords(row.id)])
   detail.value = res.data
+  qcRecords.value = qc.data || { inspections: [], nonconformities: [] }
   detailVisible.value = true
 }
 

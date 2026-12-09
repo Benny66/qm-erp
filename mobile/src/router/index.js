@@ -50,6 +50,30 @@ const routes = [
     meta: { title: '收购单详情', permission: 'purchase_receipts:view' },
   },
   {
+    path: '/production/pool',
+    name: 'PoolWork',
+    component: () => import('@/views/production/Pool.vue'),
+    meta: { title: '池位作业', permission: 'pools:view' },
+  },
+  {
+    path: '/production/pool-in',
+    name: 'PoolIn',
+    component: () => import('@/views/production/PoolIn.vue'),
+    meta: { title: '鲜果入池', permission: 'pools:edit' },
+  },
+  {
+    path: '/production/pool-out',
+    name: 'PoolOut',
+    component: () => import('@/views/production/PoolOut.vue'),
+    meta: { title: '出池', permission: 'pools:edit' },
+  },
+  {
+    path: '/production/report',
+    name: 'WorkReport',
+    component: () => import('@/views/production/Report.vue'),
+    meta: { title: '工序报工', permission: 'production_orders:report' },
+  },
+  {
     path: '/system/user/create',
     name: 'UserCreate',
     component: () => import('@/views/system/UserCreate.vue'),

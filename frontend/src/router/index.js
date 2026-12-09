@@ -186,6 +186,32 @@ const routes = [
           },
         ],
       },
+      {
+        // 生产分组：池、配方、工单、入库（menu-grouping：分组容器 + 叶子页面）
+        path: 'production',
+        meta: { title: '生产管理', icon: 'SetUp' },
+        redirect: '/production/pool',
+        children: [
+          { path: 'pool', name: 'PoolBoard', component: () => import('@/views/production/pool/index.vue'), meta: { title: '池位看板', icon: 'Grid', permission: 'pools:view' } },
+          { path: 'pool/abnormals', name: 'PoolAbnormals', component: () => import('@/views/production/pool/abnormals.vue'), meta: { title: '池异常单', icon: 'Warning', permission: 'pools:view' } },
+          { path: 'pool/:id', name: 'PoolBatchDetail', component: () => import('@/views/production/pool/detail.vue'), meta: { title: '在池批次详情', icon: 'Document', permission: 'pools:view', hidden: true } },
+          { path: 'recipes', name: 'RecipeList', component: () => import('@/views/production/recipes/index.vue'), meta: { title: '配方管理', icon: 'Notebook', permission: 'recipes:view' } },
+          { path: 'recipes/:id', name: 'RecipeDetail', component: () => import('@/views/production/recipes/detail.vue'), meta: { title: '配方详情', icon: 'Document', permission: 'recipes:view', hidden: true } },
+          { path: 'orders', name: 'WorkOrderList', component: () => import('@/views/production/orders/index.vue'), meta: { title: '生产工单', icon: 'Tickets', permission: 'production_orders:view' } },
+          { path: 'inbound', name: 'InboundList', component: () => import('@/views/production/inbound/index.vue'), meta: { title: '入库单', icon: 'Box', permission: 'inbound_orders:view' } },
+        ],
+      },
+      {
+        path: 'quality',
+        meta: { title: '质检管理', icon: 'Stamp' },
+        redirect: '/quality/inspections',
+        children: [
+          { path: 'inspections', name: 'QcInspection', component: () => import('@/views/quality/inspections/index.vue'), meta: { title: '检验单', icon: 'DocumentChecked', permission: 'qc_inspections:view' } },
+          { path: 'items', name: 'QcItem', component: () => import('@/views/quality/items/index.vue'), meta: { title: '检验项目库', icon: 'List', permission: 'qc_items:view' } },
+          { path: 'schemes', name: 'QcScheme', component: () => import('@/views/quality/schemes/index.vue'), meta: { title: '检验方案', icon: 'Document', permission: 'qc_schemes:view' } },
+          { path: 'nonconformities', name: 'Nonconformity', component: () => import('@/views/quality/nonconformities/index.vue'), meta: { title: '不合格处置', icon: 'Warning', permission: 'nonconformities:view' } },
+        ],
+      },
       // 【gen:route】
     ],
   },
