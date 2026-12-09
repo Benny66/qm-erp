@@ -42,6 +42,8 @@ type ReceiptRow struct {
 	SupplierPhone string `json:"supplier_phone"`
 	MaterialName  string `json:"material_name"`
 	MaterialSpec  string `json:"material_spec"`
+	CreatedByName string `json:"created_by_name"`
+	InspectorName string `json:"inspector_name"`
 }
 
 // ReceiptQuery 收购单查询条件。
@@ -267,14 +269,34 @@ func decorateReceipts(rows []models.PurchaseReceipt) []ReceiptRow {
 	}
 	supplierIDs := make([]uint, 0, len(rows))
 	materialIDs := make([]uint, 0, len(rows))
+	userIDs := make([]uint, 0, len(rows))
+	seenUser := map[uint]bool{}
 	for _, r := range rows {
 		supplierIDs = append(supplierIDs, r.SupplierID)
 		materialIDs = append(materialIDs, r.MaterialID)
+		for _, id := range []uint{r.CreatedBy, r.InspectorID} {
+			if id > 0 && !seenUser[id] {
+				seenUser[id] = true
+				userIDs = append(userIDs, id)
+			}
+		}
 	}
 	suppliers := make([]models.Supplier, 0)
 	materials := make([]models.Material, 0)
+	users := make([]models.User, 0)
 	database.DB.Where("id IN ?", supplierIDs).Find(&suppliers)
 	database.DB.Where("id IN ?", materialIDs).Find(&materials)
+	if len(userIDs) > 0 {
+		database.DB.Where("id IN ?", userIDs).Find(&users)
+	}
+	uMap := make(map[uint]string, len(users))
+	for _, u := range users {
+		name := u.RealName
+		if name == "" {
+			name = u.Username
+		}
+		uMap[u.ID] = name
+	}
 	sMap := make(map[uint]models.Supplier, len(suppliers))
 	for _, s := range suppliers {
 		sMap[s.ID] = s
@@ -292,6 +314,8 @@ func decorateReceipts(rows []models.PurchaseReceipt) []ReceiptRow {
 		if m, ok := mMap[r.MaterialID]; ok {
 			row.MaterialName, row.MaterialSpec = m.Name, m.Spec
 		}
+		row.CreatedByName = uMap[r.CreatedBy]
+		row.InspectorName = uMap[r.InspectorID]
 		out = append(out, row)
 	}
 	return out
@@ -505,8 +529,8 @@ func CreateSettlement(input SettlementInput, operator uint) (*models.Settlement,
 		if r.Status != models.ReceiptStatusInStock && r.Status != models.ReceiptStatusSettled {
 			return nil, fmt.Errorf("收购单 %s 未入库，不能结算", r.SerialNo)
 		}
-		if r.SettleStatus == models.SettleStatusPaid {
-			return nil, fmt.Errorf("收购单 %s 已结算，不能重复结算", r.SerialNo)
+		if r.SettleStatus != models.SettleStatusUnpaid {
+			return nil, fmt.Errorf("收购单 %s 已进入结算，请在同一结算单登记付款", r.SerialNo)
 		}
 		total += r.Amount
 	}
@@ -552,15 +576,14 @@ func CreateSettlement(input SettlementInput, operator uint) (*models.Settlement,
 			if err := tx.Create(&item).Error; err != nil {
 				return err
 			}
-			settleStatus := models.SettleStatusPaid
-			if settlement.Status != models.SettleStatusPaid {
-				settleStatus = models.SettleStatusPartial
+			updates := map[string]any{"settle_status": models.SettleStatusPartial}
+			if settlement.Status == models.SettleStatusPaid {
+				updates["settle_status"] = models.SettleStatusPaid
+				updates["status"] = models.ReceiptStatusSettled
 			}
+			// 部分收款时收购单仍停留在“已入库”，付清后才流转为“已结算”。
 			if err := tx.Model(&models.PurchaseReceipt{}).Where("id = ?", r.ID).
-				Updates(map[string]any{
-					"settle_status": settleStatus,
-					"status":        models.ReceiptStatusSettled,
-				}).Error; err != nil {
+				Updates(updates).Error; err != nil {
 				return err
 			}
 		}
@@ -604,7 +627,26 @@ func AddSettlementPayment(id uint, amount float64, method, voucher string) error
 	if voucher != "" {
 		s.VoucherNo = voucher
 	}
-	return database.DB.Save(&s).Error
+	return database.DB.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Save(&s).Error; err != nil {
+			return err
+		}
+		// 结算单付清后同步收购单结算状态，避免明细停在“部分结算”。
+		ids := make([]uint, 0)
+		if err := tx.Model(&models.SettlementItem{}).
+			Where("settlement_id = ?", s.ID).
+			Pluck("receipt_id", &ids).Error; err != nil {
+			return err
+		}
+		if len(ids) == 0 {
+			return nil
+		}
+		updates := map[string]any{"settle_status": settleStatusOf(s.PaidAmount, s.TotalAmount)}
+		if s.Status == models.SettleStatusPaid {
+			updates["status"] = models.ReceiptStatusSettled
+		}
+		return tx.Model(&models.PurchaseReceipt{}).Where("id IN ?", ids).Updates(updates).Error
+	})
 }
 
 // ListSettlements 结算单分页。

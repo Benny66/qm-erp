@@ -2,6 +2,17 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Layout from '@/layout/Layout.vue'
 import { useAppStore } from '@/stores/app'
 
+// 登录后的默认落地页：按角色可见的第一个业务入口跳，不能写死 /system/user。
+// 现场角色（过磅员/仓管/品控）没有用户管理权限，写死会让正确登录直接落到 403。
+function defaultLanding() {
+  const app = useAppStore()
+  if (app.hasPermission('users:view')) return '/system/user'
+  if (app.hasPermission('purchase_receipts:view')) return '/purchase/receipt'
+  if (app.hasPermission('inventory:view')) return '/inventory/batch'
+  if (app.hasPermission('materials:view')) return '/master/material'
+  return '/403'
+}
+
 const routes = [
   {
     path: '/login',
@@ -12,7 +23,7 @@ const routes = [
   {
     path: '/',
     component: Layout,
-    redirect: '/system/user',
+    redirect: () => defaultLanding(),
     children: [
       {
         // 系统管理分组：纯容器，无 component/name，仅承载子路由（见 menu-grouping D1/D2）

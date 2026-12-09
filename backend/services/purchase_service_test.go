@@ -214,6 +214,11 @@ func Test_SettlementNoDoublePay(t *testing.T) {
 	if s.TotalAmount != r.Amount || s.Status != models.SettleStatusPartial {
 		t.Fatalf("部分付款状态应为部分结算，实际 %+v", s)
 	}
+	var partial models.PurchaseReceipt
+	database.DB.First(&partial, r.ID)
+	if partial.Status != models.ReceiptStatusInStock || partial.SettleStatus != models.SettleStatusPartial {
+		t.Fatalf("部分付款时收购单应保持已入库/部分结算，实际 %s/%s", partial.Status, partial.SettleStatus)
+	}
 
 	// 同一张单再次结算必须拒绝
 	if _, err := CreateSettlement(SettlementInput{SupplierID: supplier.ID, ReceiptIDs: []uint{r.ID}}, 9); err == nil {
@@ -231,5 +236,10 @@ func Test_SettlementNoDoublePay(t *testing.T) {
 	database.DB.First(&got, s.ID)
 	if got.Status != models.SettleStatusPaid || got.UnpaidAmount != 0 {
 		t.Fatalf("付清后应为已结算，实际 %+v", got)
+	}
+	var receipt models.PurchaseReceipt
+	database.DB.First(&receipt, r.ID)
+	if receipt.SettleStatus != models.SettleStatusPaid {
+		t.Fatalf("付清后收购单结算状态应为已结算，实际 %s", receipt.SettleStatus)
 	}
 }

@@ -108,7 +108,10 @@ func seedDemoMasterData() {
 	var priceCount int64
 	DB.Model(&models.PurchasePrice{}).Count(&priceCount)
 	if priceCount == 0 {
-		today := time.Now().Truncate(24 * time.Hour)
+		// 必须按本地日零点截断：Truncate(24h) 截的是 UTC 零点，在东八区会变成 08:00，
+		// 导致「生效日 <= 今天 00:00」的取价判断当天取不到价。
+		now := time.Now()
+		today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.Local)
 		head := models.PurchasePrice{
 			Code:          "PR" + time.Now().Format("20060102") + "0001",
 			EffectiveDate: today, Status: models.PriceStatusEffective, CreatedBy: 1,
