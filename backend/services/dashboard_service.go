@@ -1,8 +1,8 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
+	"qm-erp/database"
+	"qm-erp/models"
 	"time"
 )
 
@@ -11,10 +11,10 @@ import (
 // 只描述「展示什么」，不描述「怎么画」：值 + 单位交给前端决定文案格式，
 // 避免后端拼 "共 3 条" 这类界面语言。
 type DashboardStat struct {
-	Key   string `json:"key"`   // 前端 config/workbench.js 用它绑定图标与权限
-	Title string `json:"title"` // 展示名，如「今日新增用户」
-	Value int64  `json:"value"`
-	Unit  string `json:"unit"` // 条 / 个 / 人，空串表示纯数字
+	Key   string  `json:"key"`   // 前端 config/workbench.js 用它绑定图标与权限
+	Title string  `json:"title"` // 展示名，如「今日新增用户」
+	Value float64 `json:"value"`
+	Unit  string  `json:"unit"` // 条 / 个 / 人，空串表示纯数字
 }
 
 // GetTodaySummary 返回移动端工作台的今日统计。
@@ -55,10 +55,15 @@ func GetTodaySummary() ([]DashboardStat, error) {
 		return nil, err
 	}
 
+	cnt, net, amount := TodayPurchaseStats()
+
 	return []DashboardStat{
-		{Key: "today_new_users", Title: "今日新增用户", Value: newUsers, Unit: "人"},
-		{Key: "total_users", Title: "用户总数", Value: totalUsers, Unit: "人"},
-		{Key: "today_logins", Title: "今日登录", Value: todayLogins, Unit: "次"},
-		{Key: "today_operations", Title: "今日操作", Value: todayOps, Unit: "条"},
+		{Key: "purchase_today_count", Title: "今日收购单", Value: float64(cnt), Unit: "单"},
+		{Key: "purchase_today_net", Title: "今日收购净重", Value: net, Unit: "kg"},
+		{Key: "purchase_today_amount", Title: "今日收购金额", Value: amount, Unit: "元"},
+		{Key: "today_new_users", Title: "今日新增用户", Value: float64(newUsers), Unit: "人"},
+		{Key: "total_users", Title: "用户总数", Value: float64(totalUsers), Unit: "人"},
+		{Key: "today_logins", Title: "今日登录", Value: float64(todayLogins), Unit: "次"},
+		{Key: "today_operations", Title: "今日操作", Value: float64(todayOps), Unit: "条"},
 	}, nil
 }

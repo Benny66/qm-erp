@@ -1,4 +1,4 @@
-module base-backend
+module qm-erp
 
 go 1.25.0
 

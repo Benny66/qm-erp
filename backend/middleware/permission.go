@@ -1,9 +1,9 @@
 package middleware
 
 import (
-	"base-backend/database"
-	"base-backend/models"
-	"base-backend/utils"
+	"qm-erp/database"
+	"qm-erp/models"
+	"qm-erp/utils"
 
 	"github.com/gin-gonic/gin"
 )

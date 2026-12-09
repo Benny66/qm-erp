@@ -1,8 +1,8 @@
 package router
 
 import (
-	"base-backend/controllers"
-	"base-backend/middleware"
+	"qm-erp/controllers"
+	"qm-erp/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -117,6 +117,164 @@ func SetupRouter(r *gin.Engine) {
 		dictGroup.PUT("/items/:id", middleware.PermissionRequired("dict:edit"), controllers.UpdateDictItem)
 		dictGroup.DELETE("/items/:id", middleware.PermissionRequired("dict:delete"), controllers.DeleteDictItem)
 		dictGroup.GET("/code/:code", middleware.PermissionRequired("dict:view"), controllers.GetDictItemsByCode)
+	}
+
+	// 附件：登录即可上传/下载（业务数据由各单据接口控权，附件只按归属关联）
+	attachmentGroup := protected.Group("/attachments")
+	{
+		attachmentGroup.POST("", controllers.UploadAttachment)
+		attachmentGroup.GET("", controllers.ListAttachments)
+		attachmentGroup.GET("/:id", controllers.DownloadAttachment)
+	}
+
+	// 审计：关键字段变更记录
+	auditGroup := protected.Group("/audit")
+	{
+		auditGroup.GET("/changes", middleware.PermissionRequired("audit:view"), controllers.GetAuditChanges)
+		auditGroup.GET("/changes/export", middleware.PermissionRequired("audit:export"), controllers.ExportAuditChanges)
+	}
+
+	// ==================== I-1 基础资料 ====================
+	// 主数据为全厂共享资源，本期不接行级数据范围（见 guard 豁免清单及理由）。
+	materialGroup := protected.Group("/materials")
+	{
+		materialGroup.GET("", middleware.PermissionRequired("materials:view"), controllers.GetMaterialList)
+		materialGroup.GET("/options", middleware.PermissionRequired("materials:view"), controllers.GetMaterialOptions)
+		materialGroup.GET("/import-template", middleware.PermissionRequired("materials:view"), controllers.GetMaterialImportTemplate)
+		materialGroup.GET("/export", middleware.PermissionRequired("materials:view"), controllers.ExportMaterials)
+		materialGroup.POST("/import", middleware.PermissionRequired("materials:create"), controllers.ImportMaterials)
+		materialGroup.GET("/:id", middleware.PermissionRequired("materials:view"), controllers.GetMaterial)
+		materialGroup.POST("", middleware.PermissionRequired("materials:create"), controllers.CreateMaterial)
+		materialGroup.PUT("/:id", middleware.PermissionRequired("materials:edit"), controllers.UpdateMaterial)
+		materialGroup.PUT("/:id/status", middleware.PermissionRequired("materials:edit"), controllers.SetMaterialStatus)
+		materialGroup.DELETE("/:id", middleware.PermissionRequired("materials:delete"), controllers.DeleteMaterial)
+	}
+
+	supplierGroup := protected.Group("/suppliers")
+	{
+		supplierGroup.GET("", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplierList)
+		supplierGroup.GET("/options", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplierOptions)
+		supplierGroup.GET("/import-template", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplierImportTemplate)
+		supplierGroup.POST("/import", middleware.PermissionRequired("suppliers:create"), controllers.ImportSuppliers)
+		supplierGroup.GET("/:id", middleware.PermissionRequired("suppliers:view"), controllers.GetSupplier)
+		supplierGroup.POST("", middleware.PermissionRequired("suppliers:create"), controllers.CreateSupplier)
+		supplierGroup.PUT("/:id", middleware.PermissionRequired("suppliers:edit"), controllers.UpdateSupplier)
+		supplierGroup.PUT("/:id/status", middleware.PermissionRequired("suppliers:edit"), controllers.SetSupplierStatus)
+		supplierGroup.DELETE("/:id", middleware.PermissionRequired("suppliers:delete"), controllers.DeleteSupplier)
+	}
+
+	customerGroup := protected.Group("/customers")
+	{
+		customerGroup.GET("", middleware.PermissionRequired("customers:view"), controllers.GetCustomerList)
+		customerGroup.GET("/options", middleware.PermissionRequired("customers:view"), controllers.GetCustomerOptions)
+		customerGroup.GET("/:id", middleware.PermissionRequired("customers:view"), controllers.GetCustomer)
+		customerGroup.POST("", middleware.PermissionRequired("customers:create"), controllers.CreateCustomer)
+		customerGroup.PUT("/:id", middleware.PermissionRequired("customers:edit"), controllers.UpdateCustomer)
+		customerGroup.DELETE("/:id", middleware.PermissionRequired("customers:delete"), controllers.DeleteCustomer)
+	}
+
+	warehouseGroup := protected.Group("/warehouses")
+	{
+		warehouseGroup.GET("", middleware.PermissionRequired("warehouses:view"), controllers.GetWarehouseList)
+		warehouseGroup.GET("/options", middleware.PermissionRequired("warehouses:view"), controllers.GetWarehouseOptions)
+		warehouseGroup.GET("/locations", middleware.PermissionRequired("warehouses:view"), controllers.GetWarehouseLocations)
+		warehouseGroup.POST("/locations", middleware.PermissionRequired("warehouses:edit"), controllers.CreateWarehouseLocation)
+		warehouseGroup.DELETE("/locations/:id", middleware.PermissionRequired("warehouses:edit"), controllers.DeleteWarehouseLocation)
+		warehouseGroup.GET("/:id", middleware.PermissionRequired("warehouses:view"), controllers.GetWarehouse)
+		warehouseGroup.POST("", middleware.PermissionRequired("warehouses:create"), controllers.CreateWarehouse)
+		warehouseGroup.PUT("/:id", middleware.PermissionRequired("warehouses:edit"), controllers.UpdateWarehouse)
+		warehouseGroup.DELETE("/:id", middleware.PermissionRequired("warehouses:delete"), controllers.DeleteWarehouse)
+	}
+
+	poolGroup := protected.Group("/pools")
+	{
+		poolGroup.GET("", middleware.PermissionRequired("pools:view"), controllers.GetPoolList)
+		poolGroup.GET("/options", middleware.PermissionRequired("pools:view"), controllers.GetPoolOptions)
+		poolGroup.GET("/stats", middleware.PermissionRequired("pools:view"), controllers.GetPoolStats)
+		poolGroup.GET("/import-template", middleware.PermissionRequired("pools:view"), controllers.GetPoolImportTemplate)
+		poolGroup.POST("/import", middleware.PermissionRequired("pools:create"), controllers.ImportPools)
+		poolGroup.GET("/:id", middleware.PermissionRequired("pools:view"), controllers.GetPool)
+		poolGroup.POST("", middleware.PermissionRequired("pools:create"), controllers.CreatePool)
+		poolGroup.PUT("/:id", middleware.PermissionRequired("pools:edit"), controllers.UpdatePool)
+		poolGroup.DELETE("/:id", middleware.PermissionRequired("pools:delete"), controllers.DeletePool)
+	}
+
+	priceGroup := protected.Group("/purchase-prices")
+	{
+		priceGroup.GET("", middleware.PermissionRequired("purchase_prices:view"), controllers.GetPurchasePriceList)
+		priceGroup.GET("/quote", middleware.PermissionRequired("purchase_prices:view"), controllers.QuotePurchasePrice)
+		priceGroup.GET("/:id", middleware.PermissionRequired("purchase_prices:view"), controllers.GetPurchasePrice)
+		priceGroup.POST("", middleware.PermissionRequired("purchase_prices:create"), controllers.CreatePurchasePrice)
+		priceGroup.PUT("/:id", middleware.PermissionRequired("purchase_prices:edit"), controllers.UpdatePurchasePrice)
+		priceGroup.DELETE("/:id", middleware.PermissionRequired("purchase_prices:delete"), controllers.DeletePurchasePrice)
+		priceGroup.PUT("/:id/submit", middleware.PermissionRequired("purchase_prices:edit"), controllers.SubmitPurchasePrice)
+		priceGroup.PUT("/:id/approve", middleware.PermissionRequired("purchase_prices:audit"), controllers.ApprovePurchasePrice)
+		priceGroup.PUT("/:id/void", middleware.PermissionRequired("purchase_prices:audit"), controllers.VoidPurchasePrice)
+	}
+
+	processGroup := protected.Group("/process-templates")
+	{
+		processGroup.GET("", middleware.PermissionRequired("process_templates:view"), controllers.GetProcessTemplateList)
+		processGroup.GET("/:id", middleware.PermissionRequired("process_templates:view"), controllers.GetProcessTemplate)
+		processGroup.POST("", middleware.PermissionRequired("process_templates:create"), controllers.CreateProcessTemplate)
+		processGroup.POST("/:id/version", middleware.PermissionRequired("process_templates:create"), controllers.NewProcessVersion)
+		processGroup.PUT("/:id", middleware.PermissionRequired("process_templates:edit"), controllers.UpdateProcessTemplate)
+		processGroup.PUT("/:id/publish", middleware.PermissionRequired("process_templates:edit"), controllers.PublishProcessTemplate)
+		processGroup.PUT("/:id/disable", middleware.PermissionRequired("process_templates:edit"), controllers.DisableProcessTemplate)
+		processGroup.DELETE("/:id", middleware.PermissionRequired("process_templates:delete"), controllers.DeleteProcessTemplate)
+	}
+
+	mappingGroup := protected.Group("/batch-mappings")
+	{
+		mappingGroup.GET("", middleware.PermissionRequired("batch_mappings:view"), controllers.GetBatchMappingList)
+		mappingGroup.GET("/resolve", middleware.PermissionRequired("batch_mappings:view"), controllers.ResolveBatchMapping)
+		mappingGroup.GET("/import-template", middleware.PermissionRequired("batch_mappings:view"), controllers.GetBatchMappingImportTemplate)
+		mappingGroup.POST("/import", middleware.PermissionRequired("batch_mappings:create"), controllers.ImportBatchMappings)
+		mappingGroup.POST("", middleware.PermissionRequired("batch_mappings:create"), controllers.CreateBatchMapping)
+		mappingGroup.PUT("/:id", middleware.PermissionRequired("batch_mappings:create"), controllers.UpdateBatchMapping)
+		mappingGroup.DELETE("/:id", middleware.PermissionRequired("batch_mappings:create"), controllers.DeleteBatchMapping)
+	}
+
+	// 库存：批次台账、流水、冻结解冻、盘点，以及期初导入
+	inventoryGroup := protected.Group("/inventory")
+	{
+		inventoryGroup.GET("/batches", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetInventoryBatchList)
+		inventoryGroup.GET("/batches/export", middleware.PermissionRequired("inventory:export"), middleware.DataScope("inventory"), controllers.ExportInventoryBatches)
+		inventoryGroup.GET("/batches/:id", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetInventoryBatch)
+		inventoryGroup.PUT("/batches/:id/freeze", middleware.PermissionRequired("inventory:freeze"), controllers.FreezeInventoryBatch)
+		inventoryGroup.GET("/checks", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetInventoryCheckList)
+		inventoryGroup.POST("/checks", middleware.PermissionRequired("inventory:check"), controllers.CreateInventoryCheck)
+		inventoryGroup.GET("/checks/:id", middleware.PermissionRequired("inventory:view"), middleware.DataScope("inventory"), controllers.GetInventoryCheck)
+		inventoryGroup.PUT("/checks/:id", middleware.PermissionRequired("inventory:check"), controllers.SaveInventoryCheck)
+		inventoryGroup.PUT("/checks/:id/approve", middleware.PermissionRequired("inventory:check"), controllers.ApproveInventoryCheck)
+		inventoryGroup.GET("/initial-template", middleware.PermissionRequired("inventory:import"), controllers.GetInitialBatchTemplate)
+		inventoryGroup.POST("/initial-import", middleware.PermissionRequired("inventory:import"), controllers.ImportInitialBatches)
+	}
+
+	// ==================== I-1 鲜果收购 ====================
+	receiptGroup := protected.Group("/purchase-receipts")
+	{
+		receiptGroup.GET("", middleware.PermissionRequired("purchase_receipts:view"), controllers.GetPurchaseReceiptList)
+		receiptGroup.GET("/export/inspection", middleware.PermissionRequired("purchase_receipts:export"), controllers.ExportInspectionRecords)
+		receiptGroup.POST("/sync", middleware.PermissionRequired("purchase_receipts:create"), controllers.SyncPurchaseReceipts)
+		receiptGroup.GET("/:id", middleware.PermissionRequired("purchase_receipts:view"), controllers.GetPurchaseReceipt)
+		receiptGroup.POST("", middleware.PermissionRequired("purchase_receipts:create"), controllers.CreatePurchaseReceipt)
+		receiptGroup.PUT("/:id", middleware.PermissionRequired("purchase_receipts:edit"), controllers.UpdatePurchaseReceipt)
+		receiptGroup.PUT("/:id/inspect", middleware.PermissionRequired("purchase_receipts:audit"), controllers.InspectPurchaseReceipt)
+		receiptGroup.PUT("/:id/void", middleware.PermissionRequired("purchase_receipts:void"), controllers.VoidPurchaseReceipt)
+	}
+
+	settlementGroup := protected.Group("/settlements")
+	{
+		settlementGroup.GET("", middleware.PermissionRequired("settlements:view"), controllers.GetSettlementList)
+		settlementGroup.GET("/:id", middleware.PermissionRequired("settlements:view"), controllers.GetSettlement)
+		settlementGroup.POST("", middleware.PermissionRequired("settlements:create"), controllers.CreateSettlement)
+		settlementGroup.PUT("/:id/payments", middleware.PermissionRequired("settlements:pay"), controllers.AddSettlementPayment)
+	}
+
+	reportGroup := protected.Group("/reports")
+	{
+		reportGroup.GET("/purchase/daily", middleware.PermissionRequired("reports:view"), controllers.GetPurchaseReport)
 	}
 
 	// 【gen:routes】

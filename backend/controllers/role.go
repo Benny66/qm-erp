@@ -1,9 +1,9 @@
 package controllers
 
 import (
-	"base-backend/models"
-	"base-backend/services"
-	"base-backend/utils"
+	"qm-erp/models"
+	"qm-erp/services"
+	"qm-erp/utils"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -165,15 +165,16 @@ func SetRoleDataScope(c *gin.Context) {
 	}
 
 	var req struct {
-		Scope   string `json:"scope" binding:"required"`
-		DeptIDs []uint `json:"dept_ids"`
+		Scope        string `json:"scope" binding:"required"`
+		DeptIDs      []uint `json:"dept_ids"`
+		WarehouseIDs []uint `json:"warehouse_ids"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		utils.Fail(c, 400, "参数错误: "+err.Error())
 		return
 	}
 
-	if err := services.SetRoleDataScope(uint(id), req.Scope, req.DeptIDs); err != nil {
+	if err := services.SetRoleDataScopeWithWarehouses(uint(id), req.Scope, req.DeptIDs, req.WarehouseIDs); err != nil {
 		utils.Fail(c, 400, err.Error())
 		return
 	}

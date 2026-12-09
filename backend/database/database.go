@@ -1,11 +1,12 @@
 package database
 
 import (
-	"base-backend/config"
-	"base-backend/models"
+	"errors"
 	"log"
 	"os"
 	"path/filepath"
+	"qm-erp/config"
+	"qm-erp/models"
 
 	"github.com/glebarez/sqlite"
 	"golang.org/x/crypto/bcrypt"
@@ -80,6 +81,31 @@ func Init() {
 		&models.Department{},
 		&models.DataScopeRule{},
 		&models.DataScopeRuleDepartment{},
+		&models.DataScopeRuleWarehouse{},
+		&models.Attachment{},
+		&models.AuditChange{},
+		// ===== I-1 基础资料 =====
+		&models.Material{},
+		&models.Supplier{},
+		&models.Customer{},
+		&models.Warehouse{},
+		&models.WarehouseLocation{},
+		&models.Pool{},
+		&models.PurchasePrice{},
+		&models.PurchasePriceItem{},
+		&models.ProcessTemplate{},
+		&models.ProcessStep{},
+		&models.ProcessParam{},
+		&models.BatchMapping{},
+		// ===== I-1 收购与库存 =====
+		&models.PurchaseReceipt{},
+		&models.Settlement{},
+		&models.SettlementItem{},
+		&models.InventoryBatch{},
+		&models.InventoryTxn{},
+		&models.BatchRelation{},
+		&models.InventoryCheck{},
+		&models.InventoryCheckItem{},
 	)
 	if err != nil {
 		log.Fatalf("数据库迁移失败: %v", err)
@@ -138,6 +164,62 @@ func initBaseData() {
 	// 「权限码必须注册进 initBaseData」的提取范围起点，不要删除或改名。
 	permissions := []models.Permission{
 		// 【gen:permissions】
+		// ===== I-1 基础资料 =====
+		{Name: "物料查看", Code: "materials:view", Type: "api", Status: 1},
+		{Name: "物料新增", Code: "materials:create", Type: "api", Status: 1},
+		{Name: "物料编辑", Code: "materials:edit", Type: "api", Status: 1},
+		{Name: "物料删除", Code: "materials:delete", Type: "api", Status: 1},
+		{Name: "供应商查看", Code: "suppliers:view", Type: "api", Status: 1},
+		{Name: "供应商新增", Code: "suppliers:create", Type: "api", Status: 1},
+		{Name: "供应商编辑", Code: "suppliers:edit", Type: "api", Status: 1},
+		{Name: "供应商删除", Code: "suppliers:delete", Type: "api", Status: 1},
+		{Name: "客户查看", Code: "customers:view", Type: "api", Status: 1},
+		{Name: "客户新增", Code: "customers:create", Type: "api", Status: 1},
+		{Name: "客户编辑", Code: "customers:edit", Type: "api", Status: 1},
+		{Name: "客户删除", Code: "customers:delete", Type: "api", Status: 1},
+		{Name: "仓库查看", Code: "warehouses:view", Type: "api", Status: 1},
+		{Name: "仓库新增", Code: "warehouses:create", Type: "api", Status: 1},
+		{Name: "仓库编辑", Code: "warehouses:edit", Type: "api", Status: 1},
+		{Name: "仓库删除", Code: "warehouses:delete", Type: "api", Status: 1},
+		{Name: "池罐查看", Code: "pools:view", Type: "api", Status: 1},
+		{Name: "池罐新增", Code: "pools:create", Type: "api", Status: 1},
+		{Name: "池罐编辑", Code: "pools:edit", Type: "api", Status: 1},
+		{Name: "池罐删除", Code: "pools:delete", Type: "api", Status: 1},
+		{Name: "价格表查看", Code: "purchase_prices:view", Type: "api", Status: 1},
+		{Name: "价格表新增", Code: "purchase_prices:create", Type: "api", Status: 1},
+		{Name: "价格表编辑", Code: "purchase_prices:edit", Type: "api", Status: 1},
+		{Name: "价格表审核", Code: "purchase_prices:audit", Type: "api", Status: 1},
+		{Name: "价格表删除", Code: "purchase_prices:delete", Type: "api", Status: 1},
+		{Name: "工序模板查看", Code: "process_templates:view", Type: "api", Status: 1},
+		{Name: "工序模板新增", Code: "process_templates:create", Type: "api", Status: 1},
+		{Name: "工序模板编辑", Code: "process_templates:edit", Type: "api", Status: 1},
+		{Name: "工序模板删除", Code: "process_templates:delete", Type: "api", Status: 1},
+		{Name: "历史批次查看", Code: "batch_mappings:view", Type: "api", Status: 1},
+		{Name: "历史批次导入", Code: "batch_mappings:create", Type: "api", Status: 1},
+		// ===== I-1 鲜果收购 =====
+		{Name: "收购单查看", Code: "purchase_receipts:view", Type: "api", Status: 1},
+		{Name: "收购单开单", Code: "purchase_receipts:create", Type: "api", Status: 1},
+		{Name: "收购单修改", Code: "purchase_receipts:edit", Type: "api", Status: 1},
+		{Name: "收购单审核", Code: "purchase_receipts:audit", Type: "api", Status: 1},
+		{Name: "收购单作废", Code: "purchase_receipts:void", Type: "api", Status: 1},
+		{Name: "收购单导出", Code: "purchase_receipts:export", Type: "api", Status: 1},
+		{Name: "收购单结算", Code: "purchase_receipts:settle", Type: "api", Status: 1},
+		{Name: "结算单查看", Code: "settlements:view", Type: "api", Status: 1},
+		{Name: "结算单新增", Code: "settlements:create", Type: "api", Status: 1},
+		{Name: "结算单付款", Code: "settlements:pay", Type: "api", Status: 1},
+		{Name: "结算单审核", Code: "settlements:audit", Type: "api", Status: 1},
+		{Name: "报表查看", Code: "reports:view", Type: "api", Status: 1},
+		// ===== I-1 批次库存 =====
+		{Name: "库存查看", Code: "inventory:view", Type: "api", Status: 1},
+		{Name: "库存冻结", Code: "inventory:freeze", Type: "api", Status: 1},
+		{Name: "库存盘点", Code: "inventory:check", Type: "api", Status: 1},
+		{Name: "库存导入", Code: "inventory:import", Type: "api", Status: 1},
+		{Name: "库存导出", Code: "inventory:export", Type: "api", Status: 1},
+		// ===== I-1 审计与导出授权 =====
+		{Name: "审计查看", Code: "audit:view", Type: "api", Status: 1},
+		{Name: "审计导出", Code: "audit:export", Type: "api", Status: 1},
+		{Name: "导出供应商", Code: "exports:supplier", Type: "api", Status: 1},
+		{Name: "导出客户", Code: "exports:customer", Type: "api", Status: 1},
 		// 用户管理权限
 		{Name: "查看用户", Code: "users:view", Type: "api", Sort: 1, Status: 1},
 		{Name: "创建用户", Code: "users:create", Type: "api", Sort: 2, Status: 1},
@@ -205,6 +287,155 @@ func initBaseData() {
 		var viewPermissions []models.Permission
 		DB.Where("code LIKE ?", "%:view").Find(&viewPermissions)
 		syncRolePermissions(userRole.ID, viewPermissions)
+	}
+
+	// 青梅业务 12 个角色（PRD 3.1）。只在角色首次创建时按矩阵授权，
+	// 已存在的角色不覆盖管理员后续调整。
+	seedBusinessRoles()
+
+	// 内置 3 套工序模板（盐渍梅坯/凉果蜜饯/果酒），只在首次启动时写入。
+	seedBuiltinProcessTemplates()
+
+	// 开发环境演示主数据（企业/物料/池罐/价格）。生产模式自动跳过。
+	seedDemoMasterData()
+}
+
+// roleSeed 内置业务角色与初始权限码。
+type roleSeed struct {
+	Code        string
+	Name        string
+	Description string
+	Perms       []string
+}
+
+// businessRoleSeeds 与 PRD 3.1 的角色清单一一对应。
+// 权限只授最小集，管理员可在界面上按实际分工增减。
+var businessRoleSeeds = []roleSeed{
+	{
+		Code: "boss", Name: "老板/总经理", Description: "经营决策、审批大额采购与异常处理",
+		Perms: []string{
+			"materials:view", "suppliers:view", "customers:view", "warehouses:view",
+			"pools:view", "purchase_prices:view", "process_templates:view", "batch_mappings:view",
+			"purchase_receipts:view", "purchase_receipts:audit", "purchase_receipts:void", "purchase_receipts:export",
+			"settlements:view", "settlements:pay", "settlements:audit",
+			"inventory:view", "inventory:freeze", "audit:view", "audit:export",
+			"exports:supplier", "exports:customer", "reports:view",
+		},
+	},
+	{
+		Code: "weigher", Name: "收购点过磅员", Description: "现场验级、过磅、开单",
+		Perms: []string{
+			"materials:view", "suppliers:view", "purchase_prices:view", "pools:view",
+			"purchase_receipts:view", "purchase_receipts:create", "purchase_receipts:edit",
+			"inventory:view", "reports:view",
+		},
+	},
+	{
+		Code: "purchase_manager", Name: "采购/收购主管", Description: "定价、供应商管理、结算审核",
+		Perms: []string{
+			"materials:view", "suppliers:view", "suppliers:create", "suppliers:edit", "suppliers:delete",
+			"purchase_prices:view", "purchase_prices:create", "purchase_prices:edit", "purchase_prices:delete",
+			"purchase_receipts:view", "purchase_receipts:create", "purchase_receipts:edit",
+			"purchase_receipts:audit", "purchase_receipts:void", "purchase_receipts:export", "purchase_receipts:settle",
+			"settlements:view", "inventory:view", "batch_mappings:view",
+			"exports:supplier", "reports:view",
+		},
+	},
+	{
+		Code: "finance", Name: "财务/结算员", Description: "收购结算付款、应收应付核对",
+		Perms: []string{
+			"purchase_receipts:view", "purchase_receipts:export",
+			"settlements:view", "settlements:create", "settlements:pay", "settlements:audit",
+			"reports:view",
+		},
+	},
+	{
+		Code: "workshop_director", Name: "车间主任", Description: "排产、工单、池位与人力调配",
+		Perms: []string{
+			"materials:view", "pools:view", "pools:create", "pools:edit",
+			"process_templates:view", "inventory:view", "purchase_receipts:view", "reports:view",
+		},
+	},
+	{
+		Code: "pool_worker", Name: "池工/腌渍管理员", Description: "入池、出池、翻池、巡池记录",
+		Perms: []string{"pools:view", "inventory:view"},
+	},
+	{
+		Code: "operator", Name: "工序操作工", Description: "领料、投料、报工",
+		Perms: []string{"process_templates:view", "inventory:view"},
+	},
+	{
+		Code: "warehouse_keeper", Name: "仓管员", Description: "收货、发货、拣货、盘点、库位管理",
+		Perms: []string{
+			"materials:view", "warehouses:view", "warehouses:create", "warehouses:edit", "warehouses:delete",
+			"inventory:view", "inventory:freeze", "inventory:check", "inventory:import", "inventory:export",
+			"purchase_receipts:view", "batch_mappings:view", "batch_mappings:create", "reports:view",
+		},
+	},
+	{
+		Code: "qc", Name: "质检员", Description: "原料验收、过程检验、成品检验",
+		Perms: []string{
+			"materials:view", "suppliers:view", "purchase_receipts:view", "purchase_receipts:edit",
+			"inventory:view", "inventory:freeze", "audit:view", "reports:view",
+		},
+	},
+	{
+		Code: "qc_manager", Name: "品控/质量主管", Description: "检验方案、供应商评估、追溯",
+		Perms: []string{
+			"materials:view", "materials:edit", "suppliers:view", "suppliers:edit",
+			"process_templates:view", "process_templates:create", "process_templates:edit", "process_templates:delete",
+			"inventory:view", "inventory:freeze", "inventory:check", "inventory:import", "purchase_receipts:view",
+			"audit:view", "audit:export", "exports:supplier", "reports:view",
+		},
+	},
+	{
+		Code: "sales", Name: "销售/外贸跟单", Description: "接单、备货协调、发货单证",
+		Perms: []string{
+			"customers:view", "customers:create", "customers:edit", "customers:delete",
+			"purchase_receipts:view", "inventory:view", "exports:customer", "reports:view",
+		},
+	},
+}
+
+// seedBusinessRoles 幂等创建 12 个业务角色，并在首次创建时按矩阵授权。
+func seedBusinessRoles() {
+	var allPerms []models.Permission
+	if err := DB.Find(&allPerms).Error; err != nil {
+		log.Printf("读取权限失败，跳过业务角色初始化: %v", err)
+		return
+	}
+	byCode := make(map[string]models.Permission, len(allPerms))
+	for _, p := range allPerms {
+		byCode[p.Code] = p
+	}
+
+	for _, seed := range businessRoleSeeds {
+		var role models.Role
+		err := DB.Where("code = ?", seed.Code).First(&role).Error
+		if err == nil {
+			continue
+		}
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			log.Printf("查询角色 %s 失败: %v", seed.Code, err)
+			continue
+		}
+
+		role = models.Role{Name: seed.Name, Code: seed.Code, Description: seed.Description, Status: 1}
+		if err := DB.Create(&role).Error; err != nil {
+			log.Printf("创建角色 %s 失败: %v", seed.Code, err)
+			continue
+		}
+
+		perms := make([]models.Permission, 0, len(seed.Perms))
+		for _, code := range seed.Perms {
+			perm, ok := byCode[code]
+			if !ok {
+				log.Printf("角色 %s 引用了未注册权限 %s", seed.Code, code)
+				continue
+			}
+			perms = append(perms, perm)
+		}
+		syncRolePermissions(role.ID, perms)
 	}
 }
 

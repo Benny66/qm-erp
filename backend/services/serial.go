@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"base-backend/utils"
+	"qm-erp/utils"
 
 	"gorm.io/gorm"
 )
@@ -36,13 +36,26 @@ const (
 	EntityCard     Entity = "card"
 	EntityPoints   Entity = "points"
 	EntityImport   Entity = "import"
+
+	// 青梅业务单据（I-1）
+	EntityPurchaseReceipt Entity = "purchase_receipt" // 收购单 SG，4 位
+	EntitySettlement      Entity = "settlement"       // 结算单 JS，4 位
+	EntityStockIn         Entity = "stock_in"         // 入库单 RK，4 位
+	EntityStocktake       Entity = "stocktake"        // 盘点单 PD，4 位
+	EntityFreshBatch      Entity = "fresh_batch"      // 鲜果批次 XG，3 位
+	EntityPoolBatch       Entity = "pool_batch"       // 在池批次 ZC，3 位
+	EntityPlumBatch       Entity = "plum_batch"       // 梅坯批次 MP，3 位
+	EntityFinishedBatch   Entity = "finished_batch"   // 成品批次 CP，3 位
+	EntityQCReport        Entity = "qc_report"        // 检验报告 QC，4 位（预留）
 )
 
 // serialSpec 单据类型的落库位置与前缀。三者在注册表里集中一处，调用方不再手写表名。
+// Width 是序号段位宽：单据默认 4 位，批次按 PRD 7.2 为 3 位。
 type serialSpec struct {
 	Table  string
 	Column string
 	Prefix string
+	Width  int
 }
 
 var serialRegistry = map[Entity]serialSpec{}
@@ -50,8 +63,16 @@ var serialRegistry = map[Entity]serialSpec{}
 // RegisterSerial 登记一类单据。业务在 init 里调用；重复登记同一 Entity 直接覆盖，
 // 便于测试与多环境覆盖。prefix 建议 2 个大写字母，避免不同类型前缀互为前缀而串号。
 func RegisterSerial(e Entity, table, column, prefix string) {
+	RegisterSerialWidth(e, table, column, prefix, 4)
+}
+
+// RegisterSerialWidth 登记一类单据并指定序号位宽（批次号用 3 位）。
+func RegisterSerialWidth(e Entity, table, column, prefix string, width int) {
 	if e == "" || table == "" || column == "" || prefix == "" {
 		panic("RegisterSerial: entity/table/column/prefix 均不能为空")
+	}
+	if width < 1 {
+		width = 4
 	}
 	if _, dup := serialRegistry[e]; dup {
 		panic(fmt.Sprintf("RegisterSerial: 单据类型 %q 重复登记", e))
@@ -61,7 +82,7 @@ func RegisterSerial(e Entity, table, column, prefix string) {
 			panic(fmt.Sprintf("RegisterSerial: 前缀 %q 与 %q 重复（会导致两类单据串号）", prefix, other))
 		}
 	}
-	serialRegistry[e] = serialSpec{Table: table, Column: column, Prefix: prefix}
+	serialRegistry[e] = serialSpec{Table: table, Column: column, Prefix: prefix, Width: width}
 }
 
 // RegisteredEntities 返回已登记的单据类型（按字典序），用于错误提示与自检。
@@ -110,7 +131,7 @@ func Next(tx *gorm.DB, e Entity, at time.Time) (string, error) {
 			return "", fmt.Errorf("单据号 %q 的序号段不是数字: %w", maxNo, err)
 		}
 	}
-	return utils.BuildSerialNo(spec.Prefix, at, seq+1), nil
+	return utils.BuildSerialNoWidth(spec.Prefix, at, seq+1, spec.Width), nil
 }
 
 // NextOrRetry 算号并插入；唯一索引冲突（并发抢到同一号）时重试一次。

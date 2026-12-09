@@ -1,8 +1,8 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
+	"qm-erp/database"
+	"qm-erp/models"
 	"strings"
 	"testing"
 )

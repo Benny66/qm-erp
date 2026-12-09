@@ -1,14 +1,14 @@
 package services
 
 import (
-	"base-backend/config"
-	"base-backend/database"
-	"base-backend/models"
-	"base-backend/utils"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"qm-erp/config"
+	"qm-erp/database"
+	"qm-erp/models"
+	"qm-erp/utils"
 	"strings"
 	"time"
 )

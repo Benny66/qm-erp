@@ -1,7 +1,7 @@
 package services
 
 import (
-	"base-backend/models"
+	"qm-erp/models"
 	"strings"
 
 	"gorm.io/gorm"
@@ -13,8 +13,9 @@ import (
 // 不接受任何来自 HTTP 的值，因此这里不做运行时转义/白名单校验——拼接的是源码常量。
 // 留空表示该资源没有这一维度（如订单表无归属人 → Owner 留空，则 self 档对它恒为空集）。
 type ScopeColumns struct {
-	Owner string // 归属人列，如 "users.id" / "orders.user_id"
-	Dept  string // 归属部门列，如 "users.dept_id"
+	Owner     string // 归属人列，如 "users.id" / "orders.user_id"
+	Dept      string // 归属部门列，如 "users.dept_id"
+	Warehouse string // 所属仓库列，如 "inventory_batches.warehouse_id"
 }
 
 // ApplyDataScope 把已解析的数据范围拼成 GORM 条件（本变更唯一构造 SQL 条件的位置）。
@@ -42,8 +43,8 @@ func ApplyDataScope(db *gorm.DB, scope *models.DataScope, cols ScopeColumns) *go
 		return db.Where("1 = 0")
 	}
 
-	atoms := make([]string, 0, 2)
-	args := make([]interface{}, 0, 2)
+	atoms := make([]string, 0, 3)
+	args := make([]interface{}, 0, 3)
 	if scope.SelfID > 0 && cols.Owner != "" {
 		atoms = append(atoms, cols.Owner+" = ?")
 		args = append(args, scope.SelfID)
@@ -51,6 +52,10 @@ func ApplyDataScope(db *gorm.DB, scope *models.DataScope, cols ScopeColumns) *go
 	if len(scope.DeptIDs) > 0 && cols.Dept != "" {
 		atoms = append(atoms, cols.Dept+" IN ?")
 		args = append(args, scope.DeptIDs)
+	}
+	if len(scope.WarehouseIDs) > 0 && cols.Warehouse != "" {
+		atoms = append(atoms, cols.Warehouse+" IN ?")
+		args = append(args, scope.WarehouseIDs)
 	}
 
 	switch len(atoms) {

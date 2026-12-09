@@ -80,7 +80,18 @@
             :props="{ label: 'name', children: 'children' }"
             default-expand-all
           />
-          <div class="scope-tip">未配置 = 全量可见；本部门档要求用户已归属部门，否则列表为空</div>
+          <el-select
+            v-if="form.scope === 'warehouse'"
+            v-model="form.warehouse_ids"
+            class="scope-tree"
+            multiple
+            filterable
+            placeholder="请选择可见仓库"
+            style="width: 100%"
+          >
+            <el-option v-for="w in warehouseOptions" :key="w.id" :label="w.name" :value="w.id" />
+          </el-select>
+          <div class="scope-tip">未配置 = 全量可见；本部门档要求用户已归属部门，否则列表为空；按仓库授权至少选一个仓库</div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -115,7 +126,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   getRoleList, createRole, updateRole, deleteRole,
   getAllPermissions, getRolePermissions, assignPermissionsToRole,
-  getDepartmentTree, getRoleDataScope, setRoleDataScope,
+  getDepartmentTree, getRoleDataScope, setRoleDataScope, getWarehouseOptions,
 } from '@/api'
 import { buildPermissionTree } from '@/utils/permissionTree'
 
@@ -127,7 +138,7 @@ const query = reactive({ page: 1, page_size: 10, keyword: '' })
 const dialogVisible = ref(false)
 const isEdit = ref(false)
 const submitting = ref(false)
-const form = reactive({ id: null, name: '', code: '', description: '', sort: 0, scope: '' })
+const form = reactive({ id: null, name: '', code: '', description: '', sort: 0, scope: '', warehouse_ids: [] })
 
 // 五档文案必须与 specs/data-scope/spec.md 的语义表逐条对应，顺序即 spec 表顺序
 const scopeOptions = [
@@ -136,10 +147,13 @@ const scopeOptions = [
   { label: '本部门数据', value: 'dept' },
   { label: '仅本人数据', value: 'self' },
   { label: '自定义部门数据', value: 'custom' },
+  // 仓库档：库存/收购按仓库收窄（I-1 新增维度，见 design 四·4）
+  { label: '按仓库授权', value: 'warehouse' },
 ]
 
 const deptTree = ref([])
 const deptTreeRef = ref(null)
+const warehouseOptions = ref([])
 
 const assignVisible = ref(false)
 const assignRoleId = ref(null)
@@ -172,13 +186,14 @@ function handlePageChange(p) {
 
 function openCreate() {
   isEdit.value = false
-  Object.assign(form, { id: null, name: '', code: '', description: '', sort: 0, scope: '' })
+  Object.assign(form, { id: null, name: '', code: '', description: '', sort: 0, scope: '', warehouse_ids: [] })
   dialogVisible.value = true
 }
 async function openEdit(row) {
   isEdit.value = true
   Object.assign(form, {
     id: row.id, name: row.name, code: row.code, description: row.description, sort: row.sort, scope: '',
+    warehouse_ids: [],
   })
   dialogVisible.value = true
   await loadDeptTree()
@@ -187,11 +202,24 @@ async function openEdit(row) {
     // 不得替管理员默认选中某一档（尤其不能默认 self）
     const res = await getRoleDataScope(row.id)
     form.scope = res.data?.scope || ''
+    form.warehouse_ids = res.data?.warehouse_ids || []
+    if (form.scope === 'warehouse') loadWarehouses()
     setTimeout(() => {
       deptTreeRef.value?.setCheckedKeys(res.data?.dept_ids || [])
     }, 100)
   } catch (e) {
     form.scope = ''
+  }
+}
+
+// 仓库下拉：仅仓库档需要，按需加载
+async function loadWarehouses() {
+  if (warehouseOptions.value.length > 0) return
+  try {
+    const res = await getWarehouseOptions()
+    warehouseOptions.value = res.data || []
+  } catch (e) {
+    warehouseOptions.value = []
   }
 }
 
@@ -213,6 +241,12 @@ function collectDeptIds() {
   return deptTreeRef.value?.getCheckedKeys() || []
 }
 
+// 只有 warehouse 档携带仓库集合
+function collectWarehouseIds() {
+  if (form.scope !== 'warehouse') return []
+  return form.warehouse_ids || []
+}
+
 async function handleSubmit() {
   if (!form.name || !form.code) {
     ElMessage.warning('请填写角色名和编码')
@@ -223,6 +257,10 @@ async function handleSubmit() {
     ElMessage.warning('自定义部门数据至少选择一个部门')
     return
   }
+  if (isEdit.value && form.scope === 'warehouse' && collectWarehouseIds().length === 0) {
+    ElMessage.warning('按仓库授权至少选择一个仓库')
+    return
+  }
   submitting.value = true
   try {
     if (isEdit.value) {
@@ -230,7 +268,7 @@ async function handleSubmit() {
       // 角色更新成功后再落范围配置；scope 为空串代表管理员未配置过，
       // 不提交（后端只接受五档取值，空串会被按「无效档位」拒绝）
       if (form.scope) {
-        await setRoleDataScope(form.id, { scope: form.scope, dept_ids: collectDeptIds() })
+        await setRoleDataScope(form.id, { scope: form.scope, dept_ids: collectDeptIds(), warehouse_ids: collectWarehouseIds() })
       }
       ElMessage.success('更新成功')
     } else {

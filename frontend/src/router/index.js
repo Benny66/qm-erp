@@ -60,6 +60,108 @@ const routes = [
           },
         ],
       },
+      {
+        // 基础资料分组：主数据维护入口（menu-grouping：分组容器 + 叶子页面）
+        path: 'master',
+        meta: { title: '基础资料', icon: 'Files' },
+        redirect: '/master/material',
+        children: [
+          {
+            path: 'material',
+            name: 'MasterMaterial',
+            component: () => import('@/views/master/material/index.vue'),
+            meta: { title: '物料管理', icon: 'Box', permission: 'materials:view' },
+          },
+          {
+            path: 'supplier',
+            name: 'MasterSupplier',
+            component: () => import('@/views/master/supplier/index.vue'),
+            meta: { title: '供应商/农户', icon: 'Van', permission: 'suppliers:view' },
+          },
+          {
+            path: 'client',
+            name: 'MasterCustomer',
+            component: () => import('@/views/master/client/index.vue'),
+            meta: { title: '客户管理', icon: 'UserFilled', permission: 'customers:view' },
+          },
+          {
+            path: 'warehouse',
+            name: 'MasterWarehouse',
+            component: () => import('@/views/master/warehouse/index.vue'),
+            meta: { title: '仓库/库位', icon: 'OfficeBuilding', permission: 'warehouses:view' },
+          },
+          {
+            path: 'pool',
+            name: 'MasterPool',
+            component: () => import('@/views/master/pool/index.vue'),
+            meta: { title: '腌制池台账', icon: 'Coin', permission: 'pools:view' },
+          },
+          {
+            path: 'price',
+            name: 'MasterPrice',
+            component: () => import('@/views/master/price/index.vue'),
+            meta: { title: '收购价格表', icon: 'Money', permission: 'purchase_prices:view' },
+          },
+          {
+            path: 'process',
+            name: 'MasterProcess',
+            component: () => import('@/views/master/process/index.vue'),
+            meta: { title: '工序模板', icon: 'SetUp', permission: 'process_templates:view' },
+          },
+          {
+            path: 'batch-map',
+            name: 'MasterBatchMap',
+            component: () => import('@/views/master/batch-map/index.vue'),
+            meta: { title: '历史批次映射', icon: 'Connection', permission: 'batch_mappings:view' },
+          },
+        ],
+      },
+      {
+        // 收购分组：鲜果收购、结算与日报（menu-grouping：分组容器 + 叶子页面）
+        path: 'purchase',
+        meta: { title: '鲜果收购', icon: 'ShoppingCart' },
+        redirect: '/purchase/receipt',
+        children: [
+          {
+            path: 'receipt',
+            name: 'PurchaseReceipt',
+            component: () => import('@/views/purchase/receipt/index.vue'),
+            meta: { title: '收购单', icon: 'Tickets', permission: 'purchase_receipts:view' },
+          },
+          {
+            path: 'settlement',
+            name: 'PurchaseSettlement',
+            component: () => import('@/views/purchase/settlement/index.vue'),
+            meta: { title: '收购结算', icon: 'Money', permission: 'settlements:view' },
+          },
+          {
+            path: 'report',
+            name: 'PurchaseReport',
+            component: () => import('@/views/purchase/report/index.vue'),
+            meta: { title: '收购日报', icon: 'DataLine', permission: 'reports:view' },
+          },
+        ],
+      },
+      {
+        // 库存分组：批次台账与盘点（menu-grouping：分组容器 + 叶子页面）
+        path: 'inventory',
+        meta: { title: '批次库存', icon: 'Box' },
+        redirect: '/inventory/batch',
+        children: [
+          {
+            path: 'batch',
+            name: 'InventoryBatch',
+            component: () => import('@/views/inventory/batch/index.vue'),
+            meta: { title: '批次台账', icon: 'TakeawayBox', permission: 'inventory:view' },
+          },
+          {
+            path: 'check',
+            name: 'InventoryCheck',
+            component: () => import('@/views/inventory/check/index.vue'),
+            meta: { title: '库存盘点', icon: 'DocumentChecked', permission: 'inventory:view' },
+          },
+        ],
+      },
       // 【gen:route】
     ],
   },

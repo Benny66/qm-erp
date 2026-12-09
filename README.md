@@ -1,14 +1,12 @@
-# Base 脚手架基座
+# qm-erp · 普宁青梅加工厂 ERP
 
-> 企业管理系统**多端脚手架基座**：Go + Gin + GORM × Vue3 + Element Plus × Vue3 + Vant × uniapp
+> 面向普宁青梅加工厂的私有化部署 ERP：鲜果收购、批次库存、生产加工与销售追溯，PC 管理端 + 移动收购 H5 + 微信小程序三端同源。
 
-这是一个**可运行的多端 monorepo 骨架**，从企业固定资产管理系统中提炼出与业务无关的可复用横切能力与工程约定。clone 后执行 `make init name=my-system` 改名即可开始开发新项目。
-
-内置「系统管理五件套」是开箱即用的能力实现，但**非代码范例**——新增业务模块的范例唯一指向 `backend/_example/`。
+当前已交付 **I-1（基础资料 + 鲜果收购 + 批次库存底座 + 权限审计）**，按 `docs/普宁青梅加工厂ERP_MVP_PRD.md` v1.0（D-01~D-18）实现。项目底座来自自研多端脚手架，保留了统一响应协议、RBAC 权限、三层架构护栏与四端工程约定。
 
 ---
 
-## 功能预览
+## 界面预览（基座自带页面）
 
 | 登录页（品牌可配置） | 用户管理 |
 |---|---|
@@ -24,7 +22,7 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│                    base/ 脚手架基座                                    │
+│                    qm-erp 青梅加工 ERP                                 │
 ├──────────────┬──────────────┬──────────────────┬───────────────────┤
 │   backend/   │  frontend/   │     mobile/       │     miniapp/       │
 │  Go + Gin    │  Vue3 +      │   Vue3 + Vant     │  uniapp + Vue3     │
@@ -51,7 +49,7 @@
 ## 目录结构
 
 ```
-base/
+qm-erp/
 ├── Makefile                 # 统一命令入口（test/lint/smoke/gen/init/dev/package）
 ├── deps.yaml                # 依赖登记表（新增依赖 MUST 在此登记，guard 双向校验）
 ├── AGENTS.md                # 跨端 AI 开发宪法（通用铁律）
@@ -182,7 +180,9 @@ npm run dev:mp-weixin
 ```bash
 make test              # 后端全部测试（含 internal/guard 架构护栏）
 make lint              # go vet + 四端 ESLint（含 menu-group 菜单归组规则）
-make smoke             # 冒烟：构建 → 启动 → 登录 → 命中受保护路由 → 断言 → 清理
+make smoke             # 基座冒烟：构建 → 启动 → 登录 → 受保护路由 → 数据权限断言
+make smoke-purchase    # 收购链路冒烟：开单 → 验收 → 批次 → 盘点 → 查验导出
+make smoke-mobile      # 移动端页面、工作台配置与权限码校验
 make gen name=<模块> [group=<分组>]   # 从 _example/ 生成新业务模块完整骨架
 make init name=<项目> [module=...] [db_name=...] [issuer=...] [app_name=...] [port=...]  # 一键初始化新项目
 make package [TARGET=--linux | --windows]   # 多平台部署包（默认本地平台）
@@ -221,29 +221,17 @@ make dev-mp / build-mp # 小程序 dev / 构建 mp-weixin 产物
 
 ---
 
-## 如何基于基座新建项目
+## 当前迭代与验证
 
-1. **复制目录**：把整个基座复制到新项目目录（不含 `.git`）。
-2. **一键初始化**：
+I-1 交付范围（规格真源 `openspec/changes/mvp-i1-foundation-purchase/`）：
 
-   ```bash
-   make init name=my-system app_name="我的系统"
-   # 或 ./scripts/init.sh my-system --app-name "我的系统"
-   ```
+- **基础资料**：物料、供应商/农户、客户、仓库/库位、腌制池、收购价格表、工序模板、历史批次映射。
+- **鲜果收购**：过磅开单（净重=毛重-皮重-扣杂）、自动取价与超阈值改价待审、验收生成鲜果批次与入库流水、离线 `client_uuid` 幂等同步。
+- **收购结算**：同供应商批量结算、防重复结算、部分付款回写。
+- **批次库存**：批次台账与流水、冻结/解冻、效期分档、盘点审核调整、期初导入。
+- **权限审计**：12 个业务角色矩阵、仓库数据范围、关键单据动作留痕。
 
-   自动完成：改 Go 模块名（含 `_example/` 模板 import）、改三端包名、改环境变量前缀、重置 JWT 密钥、按 `--port` 生成 `frontend/.env` 与 `mobile/.env`、清空基座 OpenSpec 历史与运行时残留（`*.db` / `config.yaml`）。
-
-   可选参数：`module=<go 模块名>`、`db_name=<数据库名>`、`issuer=<JWT 签发者>`、`app_name=<系统名称>`（替换中文品牌残留）、`port=<后端端口>`。
-
-3. **验证**：
-
-   ```bash
-   make test && make smoke && make lint
-   ```
-
-4. **配置**：`cp backend/config.example.yaml backend/config.yaml`，按需设置端口、数据库类型、品牌与微信登录。
-
-5. **开发新业务模块**：`make gen name=asset` 一键生成（见下节）。
+验收证据见 [`docs/验收记录-I-1.md`](docs/验收记录-I-1.md)；客户端构建与冒烟命令见上一节。
 
 ## 如何新增业务模块
 

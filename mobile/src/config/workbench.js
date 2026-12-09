@@ -19,6 +19,9 @@ export const workbenchStats = [
   { key: 'total_users', title: '用户总数', icon: 'contact-o', unit: '人', permission: 'users:view' },
   { key: 'today_logins', title: '今日登录', icon: 'sign', unit: '次' },
   { key: 'today_operations', title: '今日操作', icon: 'records-o', unit: '条', permission: 'logs:view' },
+  { key: 'purchase_today_count', title: '今日收购单', icon: 'balance-list-o', unit: '单', permission: 'purchase_receipts:view' },
+  { key: 'purchase_today_net', title: '今日收购净重', icon: 'chart-trending-o', unit: 'kg', permission: 'purchase_receipts:view' },
+  { key: 'purchase_today_amount', title: '今日收购金额', icon: 'gold-coin-o', unit: '元', permission: 'purchase_receipts:view' },
 ]
 
 // 快捷操作：宫格里每一格都是一次"新增/办理"。
@@ -27,12 +30,26 @@ export const workbenchStats = [
 //   primary    主操作：宫格首格加高亮，一个工作台只允许一个
 export const quickActions = [
   {
+    key: 'purchase-create',
+    title: '收购开单',
+    icon: 'add-o',
+    to: '/purchase/create',
+    permission: 'purchase_receipts:create',
+    primary: true,
+  },
+  {
+    key: 'purchase-list',
+    title: '收购单',
+    icon: 'balance-list-o',
+    to: '/purchase/list',
+    permission: 'purchase_receipts:view',
+  },
+  {
     key: 'create-user',
     title: '新增用户',
     icon: 'add-o',
     to: '/system/user/create',
     permission: 'users:create',
-    primary: true,
   },
   {
     key: 'user-list',

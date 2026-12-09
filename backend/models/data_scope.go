@@ -11,6 +11,10 @@ const (
 	DataScopeSelf         = "self"           // 仅本人数据
 	DataScopeCustom       = "custom"         // 自定义部门数据（精确匹配，不展开下级）
 
+	// DataScopeWarehouse 按仓库授权：只放行「仓库 ∈ 授权集合」的行。
+	// 青梅业务的库存、收购单按仓库/收购点归属，部门维度表达不了，故增加这一档。
+	DataScopeWarehouse = "warehouse"
+
 	// DataScopeResourceAll 是 resource 列的默认值：作用于该角色接入的全部资源。
 	// 解析时按 resource IN ('*', '<目标资源>') 取规则，同角色两者都在则资源专属覆盖 '*'。
 	DataScopeResourceAll = "*"
@@ -37,13 +41,21 @@ type DataScopeRuleDepartment struct {
 	DepartmentID uint `gorm:"primaryKey" json:"department_id"`
 }
 
+// DataScopeRuleWarehouse warehouse 档的仓库集合（仅 scope = 'warehouse' 时有行）。
+// 与 DataScopeRuleDepartment 同构：复合主键，不内嵌 BaseModel。
+type DataScopeRuleWarehouse struct {
+	RuleID      uint `gorm:"primaryKey" json:"rule_id"`
+	WarehouseID uint `gorm:"primaryKey" json:"warehouse_id"`
+}
+
 // DataScope 是若干「放行来源」的并集：任一来源成立即可见该行。
 //
 // 纯数据结构，不含任何方法（models 层禁止业务方法）。因此
-// All=false 且 SelfID=0 且 len(DeptIDs)=0 这种「空集」不靠方法判定，
+// 全部来源为空这种「空集」不靠方法判定，
 // 由 services.ApplyDataScope 在拼接条件时得出（无可用来源 → 1 = 0，fail-closed）。
 type DataScope struct {
-	All     bool   // true = 不受限（all 档 / is_admin / 无任何规则）
-	SelfID  uint   // >0 表示「归属人 = SelfID」这一来源成立
-	DeptIDs []uint // 非空表示「归属部门 ∈ DeptIDs」这一来源成立
+	All          bool   // true = 不受限（all 档 / is_admin / 无任何规则）
+	SelfID       uint   // >0 表示「归属人 = SelfID」这一来源成立
+	DeptIDs      []uint // 非空表示「归属部门 ∈ DeptIDs」这一来源成立
+	WarehouseIDs []uint // 非空表示「所属仓库 ∈ WarehouseIDs」这一来源成立
 }

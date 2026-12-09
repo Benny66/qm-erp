@@ -1,9 +1,9 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
 	"path/filepath"
+	"qm-erp/database"
+	"qm-erp/models"
 	"strings"
 	"testing"
 	"time"
@@ -31,6 +31,7 @@ func setupTestDB(t *testing.T) {
 		&models.Department{},
 		&models.DataScopeRule{},
 		&models.DataScopeRuleDepartment{},
+		&models.DataScopeRuleWarehouse{},
 		&models.Role{},
 		&models.User{},
 		&models.UserRole{},

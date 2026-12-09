@@ -129,6 +129,184 @@ components:
         sort:
           type: integer
 
+    # ===== I-1 基础资料 =====
+    Material:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, description: 大类前缀+2位子类+4位流水}
+        name: {type: string}
+        category: {type: string, enum: [鲜果, 梅坯, 在制品, 成品, 辅料, 食品添加剂, 包材, 副产品, 其他]}
+        sub_code: {type: string, description: 2 位子类段，默认 00}
+        sub_category: {type: string}
+        variety: {type: string, description: 鲜果必填}
+        spec: {type: string, description: 成品必填}
+        base_unit: {type: string}
+        shelf_life_days: {type: integer}
+        aging_days: {type: integer}
+        exec_standard: {type: string, description: 成品必填}
+        sc_category: {type: string, description: 成品必填}
+        status: {type: integer, description: 1 启用 0 停用}
+
+    Supplier:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, description: SUP+4 位流水}
+        name: {type: string}
+        type: {type: string, enum: [农户, 合作社, 中间商, 企业供应商]}
+        credit_code: {type: string, description: 企业供应商必填}
+        contact: {type: string}
+        phone: {type: string}
+        address: {type: string}
+        origin: {type: string, description: 农户/合作社必填}
+        varieties: {type: string}
+        settle_type: {type: string, enum: [现款, 合作社代结, 账期]}
+        settle_days: {type: integer}
+        assessment_status: {type: string, enum: [合格, 观察, 暂停, 黑名单]}
+        status: {type: integer}
+
+    Customer:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, description: CUS+4 位流水}
+        name: {type: string}
+        type: {type: string, enum: [内销经销商, 商超, 电商, 出口贸易商, 直营]}
+        contact: {type: string}
+        phone: {type: string}
+        address: {type: string}
+        trade_term: {type: string, description: 出口客户必填}
+        destination_country: {type: string, description: 出口客户必填}
+        currency: {type: string}
+        status: {type: integer}
+
+    Warehouse:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, description: WH+2 位流水}
+        name: {type: string}
+        type: {type: string, enum: [原料库, 辅料包材库, 梅坯库, 成品库, 待检区, 不合格品隔离区, 晒场]}
+        location_managed: {type: boolean}
+        status: {type: integer}
+
+    Pool:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, description: "P-区字+库位号-3 位流水，如 P-A01-001"}
+        zone: {type: string, description: 1 位池区字母}
+        location_code: {type: string, description: 2 位库位编号}
+        container_type: {type: string}
+        workshop: {type: string}
+        capacity_kg: {type: number}
+        current_qty_kg: {type: number}
+        status: {type: string, enum: [空闲, 已占用, 异常, 待清洗, 清洗中, 维修, 停用]}
+
+    PurchasePriceItem:
+      type: object
+      properties:
+        id: {type: integer}
+        variety: {type: string}
+        grade: {type: string, enum: [特级, 一级, 二级, 统果]}
+        unit_price: {type: number}
+        deviation_threshold: {type: number, description: 手工价偏离阈值百分比，默认 10}
+
+    PurchasePrice:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, description: PP+4 位流水}
+        effective_date: {type: string, format: date}
+        status: {type: string, enum: [草稿, 待审核, 已生效, 已失效]}
+        remark: {type: string}
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchasePriceItem'
+
+    ProcessTemplate:
+      type: object
+      properties:
+        id: {type: integer}
+        code: {type: string, description: PT+3 位流水}
+        name: {type: string}
+        line: {type: string, enum: [盐渍梅坯线, 凉果蜜饯线, 果酒线]}
+        version: {type: integer}
+        status: {type: string, enum: [草稿, 已生效, 已停用]}
+        builtin: {type: boolean, description: 内置模板不可删除}
+        steps:
+          type: array
+          items: {type: object}
+
+    BatchMapping:
+      type: object
+      properties:
+        id: {type: integer}
+        old_batch_no: {type: string}
+        new_batch_no: {type: string}
+        material_id: {type: integer}
+        qty: {type: number}
+        production_date: {type: string, format: date}
+        expiry_date: {type: string, format: date}
+        source: {type: string}
+
+    InventoryBatch:
+      type: object
+      properties:
+        id: {type: integer}
+        batch_no: {type: string}
+        material_id: {type: integer}
+        warehouse_id: {type: integer}
+        location_id: {type: integer}
+        qty: {type: number}
+        available_qty: {type: number}
+        qc_status: {type: string, enum: [待检, 合格, 不合格, 让步接收]}
+        stock_status: {type: string, enum: [正常, 冻结, 待处理, 已报废]}
+        source_type: {type: string}
+        is_history: {type: boolean, description: 期初导入的历史批次为 true}
+        in_date: {type: string, format: date-time}
+
+    PurchaseReceipt:
+      type: object
+      properties:
+        id: {type: integer}
+        serial_no: {type: string, description: 收购单号 SG+日期+4 位}
+        client_uuid: {type: string, description: 移动端离线幂等键}
+        purchased_at: {type: string, format: date-time}
+        point: {type: string, description: 磅点}
+        supplier_id: {type: integer}
+        material_id: {type: integer}
+        variety: {type: string}
+        grade: {type: string, enum: [特级, 一级, 二级, 统果]}
+        gross_weight: {type: number}
+        tare_weight: {type: number}
+        impurity_weight: {type: number}
+        net_weight: {type: number}
+        unit_price: {type: number}
+        amount: {type: number}
+        price_source: {type: string, enum: [价格库, 手工]}
+        deviation_ratio: {type: number}
+        price_pending_approval: {type: boolean}
+        conclusion: {type: string, enum: [待检, 合格, 降级, 拒收]}
+        batch_no: {type: string}
+        settle_type: {type: string, enum: [现款, 合作社代结, 账期]}
+        settle_status: {type: string, enum: [未结算, 部分结算, 已结算]}
+        status: {type: string, enum: [草稿, 已过磅, 待检, 已入库, 已拒收, 已结算, 已作废]}
+
+    Settlement:
+      type: object
+      properties:
+        id: {type: integer}
+        serial_no: {type: string, description: 结算单号 JS+日期+4 位}
+        supplier_id: {type: integer}
+        total_amount: {type: number}
+        paid_amount: {type: number}
+        unpaid_amount: {type: number}
+        pay_method: {type: string}
+        status: {type: string, enum: [未结算, 部分结算, 已结算]}
+
 # ==================== 路径 ====================
 paths:
   /auth/login:
@@ -286,3 +464,470 @@ paths:
       responses:
         '200':
           description: 系统名称与副标题
+
+  # ===== I-1 基础资料 =====
+  /materials:
+    get:
+      tags: [基础资料]
+      summary: 物料分页列表（支持 keyword/category/status）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: page_size, in: query, schema: {type: integer}}
+        - {name: keyword, in: query, schema: {type: string}}
+        - {name: category, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: integer}}
+      responses:
+        '200': {description: 分页结果, content: {application/json: {schema: {$ref: '#/components/schemas/Response'}}}}
+        '403': {description: 无 materials:view}
+    post:
+      tags: [基础资料]
+      summary: 新建物料（编码留空自动生成）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/Material'}}}
+      responses:
+        '200': {description: 新建结果}
+  /materials/{id}:
+    get:
+      tags: [基础资料]
+      summary: 物料详情
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 物料, content: {application/json: {schema: {$ref: '#/components/schemas/Material'}}}}
+        '404': {description: 不存在}
+    put:
+      tags: [基础资料]
+      summary: 修改物料（编码不可改）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 修改结果}
+    delete:
+      tags: [基础资料]
+      summary: 删除物料（被批次引用时拒绝）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 删除结果}
+  /materials/{id}/status:
+    put:
+      tags: [基础资料]
+      summary: 启用/停用物料
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content: {application/json: {schema: {type: object, properties: {status: {type: integer}}}}}
+      responses:
+        '200': {description: 结果}
+  /suppliers:
+    get:
+      tags: [基础资料]
+      summary: 供应商分页列表（type/assessment/status 过滤）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [基础资料]
+      summary: 新建供应商
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/Supplier'}}}
+      responses:
+        '200': {description: 新建结果}
+  /suppliers/{id}:
+    get:
+      tags: [基础资料]
+      summary: 供应商详情
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 供应商}
+    put:
+      tags: [基础资料]
+      summary: 修改供应商
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+    delete:
+      tags: [基础资料]
+      summary: 删除供应商（已有收购单时拒绝）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /customers:
+    get:
+      tags: [基础资料]
+      summary: 客户分页列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [基础资料]
+      summary: 新建客户
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/Customer'}}}
+      responses:
+        '200': {description: 结果}
+  /customers/{id}:
+    put:
+      tags: [基础资料]
+      summary: 修改客户
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+    delete:
+      tags: [基础资料]
+      summary: 删除客户
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /warehouses:
+    get:
+      tags: [基础资料]
+      summary: 仓库分页列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [基础资料]
+      summary: 新建仓库
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/Warehouse'}}}
+      responses:
+        '200': {description: 结果}
+  /warehouses/locations:
+    get:
+      tags: [基础资料]
+      summary: 库位列表（?warehouse_id=）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 库位数组}
+    post:
+      tags: [基础资料]
+      summary: 新建库位（仓内编码唯一）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 结果}
+  /pools:
+    get:
+      tags: [基础资料]
+      summary: 腌制池分页列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [基础资料]
+      summary: 新建腌制池（池号自动生成）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/Pool'}}}
+      responses:
+        '200': {description: 结果}
+  /pools/stats:
+    get:
+      tags: [基础资料]
+      summary: 按车间统计池况
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 统计数组}
+  /purchase-prices:
+    get:
+      tags: [基础资料]
+      summary: 收购价格表分页列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [基础资料]
+      summary: 新建价格表（草稿）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/PurchasePrice'}}}
+      responses:
+        '200': {description: 结果}
+  /purchase-prices/{id}:
+    get:
+      tags: [基础资料]
+      summary: 价格表详情（含明细）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 详情}
+    put:
+      tags: [基础资料]
+      summary: 修改草稿价格表
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+    delete:
+      tags: [基础资料]
+      summary: 删除价格表（已生效不可删）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /purchase-prices/{id}/submit:
+    put:
+      tags: [基础资料]
+      summary: 提交审核（草稿→待审核）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /purchase-prices/{id}/approve:
+    put:
+      tags: [基础资料]
+      summary: 审核通过（待审核→已生效，旧价失效）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+        '403': {description: 无 purchase_prices:audit}
+  /process-templates:
+    get:
+      tags: [基础资料]
+      summary: 工序模板分页列表（带工序行数）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [基础资料]
+      summary: 新建模板（v1 草稿）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/ProcessTemplate'}}}
+      responses:
+        '200': {description: 结果}
+  /process-templates/{id}:
+    get:
+      tags: [基础资料]
+      summary: 模板详情（工序+参数）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 详情}
+    put:
+      tags: [基础资料]
+      summary: 修改草稿模板
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /process-templates/{id}/version:
+    post:
+      tags: [基础资料]
+      summary: 复制为新版本（草稿）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 新版本}
+  /process-templates/{id}/publish:
+    put:
+      tags: [基础资料]
+      summary: 发布模板（同编码旧版本停用）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /batch-mappings:
+    get:
+      tags: [基础资料]
+      summary: 历史批次映射分页列表
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [基础资料]
+      summary: 新建映射（同物料旧号唯一）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/BatchMapping'}}}
+      responses:
+        '200': {description: 结果}
+  /batch-mappings/resolve:
+    get:
+      tags: [基础资料]
+      summary: 旧批次号查新批次号
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: old_batch_no, in: query, required: true, schema: {type: string}}
+      responses:
+        '200': {description: 映射}
+        '404': {description: 未找到映射}
+  /inventory/initial-import:
+    post:
+      tags: [库存]
+      summary: 期初批次导入（生成历史库存批次 + 旧号映射）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file: {type: string, format: binary}
+      responses:
+        '200': {description: 导入结果 count}
+        '400': {description: 逐行错误（行号+原因）}
+
+  # ===== I-1 鲜果收购 =====
+  /purchase-receipts:
+    get:
+      tags: [收购]
+      summary: 收购单分页列表（status/conclusion/settle_status/supplier_id/start/end）
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [收购]
+      summary: 开单（自动取价、净重计算；client_uuid 幂等）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/PurchaseReceipt'}}}
+      responses:
+        '200': {description: 收购单}
+        '400': {description: 校验失败（无有效价格/扣杂无原因/供应商暂停等）}
+  /purchase-receipts/sync:
+    post:
+      tags: [收购]
+      summary: 离线批量同步（逐条事务、重复 client_uuid 返回原单）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items: {$ref: '#/components/schemas/PurchaseReceipt'}
+      responses:
+        '200': {description: "results 数组 + failed 计数"}
+  /purchase-receipts/{id}:
+    get:
+      tags: [收购]
+      summary: 收购单详情
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 详情}
+        '404': {description: 不存在}
+    put:
+      tags: [收购]
+      summary: 修改已过磅单据（重算净重与取价）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /purchase-receipts/{id}/inspect:
+    put:
+      tags: [收购]
+      summary: 验收（合格/降级生成鲜果批次与入库流水；拒收留原因）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                conclusion: {type: string, enum: [合格, 降级, 拒收]}
+                warehouse_id: {type: integer}
+                location_id: {type: integer}
+                reject_reason: {type: string}
+                disposal: {type: string}
+      responses:
+        '200': {description: 验收后的收购单}
+        '400': {description: 待审批改价/制单=验收人等拦截}
+  /purchase-receipts/{id}/void:
+    put:
+      tags: [收购]
+      summary: 作废未入库单据
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /purchase-receipts/export/inspection:
+    get:
+      tags: [收购]
+      summary: 进货查验记录导出（法定字段）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: start, in: query, required: true, schema: {type: string, format: date}}
+        - {name: end, in: query, required: true, schema: {type: string, format: date}}
+      responses:
+        '200': {description: xlsx blob}
+  /settlements:
+    get:
+      tags: [收购]
+      summary: 结算单分页
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 分页结果}
+    post:
+      tags: [收购]
+      summary: 批量结算（同供应商、防重复结算）
+      security: [{bearerAuth: []}]
+      requestBody:
+        content: {application/json: {schema: {$ref: '#/components/schemas/Settlement'}}}
+      responses:
+        '200': {description: 结算单}
+  /settlements/{id}:
+    get:
+      tags: [收购]
+      summary: 结算单详情（含明细）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 详情}
+  /settlements/{id}/payments:
+    put:
+      tags: [收购]
+      summary: 登记付款（支持部分付款）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses:
+        '200': {description: 结果}
+  /reports/purchase/daily:
+    get:
+      tags: [收购]
+      summary: 收购日报（汇总 + 按磅点/品种/等级）
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: start, in: query, required: true, schema: {type: string, format: date}}
+        - {name: end, in: query, required: true, schema: {type: string, format: date}}
+      responses:
+        '200': {description: 报表}

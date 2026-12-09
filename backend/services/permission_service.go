@@ -1,9 +1,9 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
 	"errors"
+	"qm-erp/database"
+	"qm-erp/models"
 )
 
 // GetPermissionList 分页查询权限列表

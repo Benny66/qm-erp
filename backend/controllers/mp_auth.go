@@ -1,8 +1,8 @@
 package controllers
 
 import (
-	"base-backend/services"
-	"base-backend/utils"
+	"qm-erp/services"
+	"qm-erp/utils"
 	"strings"
 
 	"github.com/gin-gonic/gin"

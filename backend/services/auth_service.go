@@ -1,10 +1,10 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
-	"base-backend/utils"
 	"errors"
+	"qm-erp/database"
+	"qm-erp/models"
+	"qm-erp/utils"
 	"time"
 )
 
@@ -17,13 +17,13 @@ type LoginResult struct {
 
 // ginUser 登录返回的用户信息（脱敏）
 type ginUser struct {
-	ID       uint         `json:"id"`
-	Username string       `json:"username"`
-	RealName string       `json:"real_name"`
-	Email    string       `json:"email"`
-	Phone    string       `json:"phone"`
-	Avatar   string       `json:"avatar"`
-	IsAdmin  bool         `json:"is_admin"`
+	ID       uint          `json:"id"`
+	Username string        `json:"username"`
+	RealName string        `json:"real_name"`
+	Email    string        `json:"email"`
+	Phone    string        `json:"phone"`
+	Avatar   string        `json:"avatar"`
+	IsAdmin  bool          `json:"is_admin"`
 	Roles    []models.Role `json:"roles"`
 }
 

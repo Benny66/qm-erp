@@ -32,6 +32,24 @@ const routes = [
     meta: { title: '用户列表', permission: 'users:view' },
   },
   {
+    path: '/purchase/create',
+    name: 'PurchaseCreate',
+    component: () => import('@/views/purchase/Create.vue'),
+    meta: { title: '收购开单', permission: 'purchase_receipts:create' },
+  },
+  {
+    path: '/purchase/list',
+    name: 'PurchaseList',
+    component: () => import('@/views/purchase/List.vue'),
+    meta: { title: '收购单', permission: 'purchase_receipts:view' },
+  },
+  {
+    path: '/purchase/detail/:id',
+    name: 'PurchaseDetail',
+    component: () => import('@/views/purchase/Detail.vue'),
+    meta: { title: '收购单详情', permission: 'purchase_receipts:view' },
+  },
+  {
     path: '/system/user/create',
     name: 'UserCreate',
     component: () => import('@/views/system/UserCreate.vue'),

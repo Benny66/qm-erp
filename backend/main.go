@@ -1,10 +1,10 @@
 package main
 
 import (
-	"base-backend/config"
-	"base-backend/database"
-	"base-backend/middleware"
-	"base-backend/router"
+	"qm-erp/config"
+	"qm-erp/database"
+	"qm-erp/middleware"
+	"qm-erp/router"
 	"log"
 
 	"github.com/gin-gonic/gin"

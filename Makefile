@@ -18,6 +18,10 @@ lint:
 smoke:
 	backend/scripts/smoke.sh
 
+# 收购链路冒烟（临时库跑开单→验收→批次→盘点→导出）
+smoke-purchase:
+	backend/scripts/smoke-purchase.sh
+
 # 引导内容表校验：frontend/src/guide/flows.js 的 route/target/permission 必须真实存在
 smoke-guide:
 	node scripts/smoke-guide.mjs

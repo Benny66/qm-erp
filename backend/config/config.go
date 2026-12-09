@@ -120,7 +120,7 @@ func init() {
 			},
 		},
 		JWT: JWTConfig{
-			Secret:        "base-backend-secret-key-change-me",
+			Secret:        "57e545df0f18a6f8719509bec85ce65af662935c90ba48142f001e0997de9f62",
 			ExpireSeconds: 3600,
 		},
 		Wechat: WechatConfig{
@@ -133,23 +133,23 @@ func init() {
 	loadYAMLConfig()
 
 	// 环境变量覆盖（向后兼容）
-	if v := os.Getenv("BASE_BACKEND_SERVER_PORT"); v != "" {
+	if v := os.Getenv("QM_ERP_SERVER_PORT"); v != "" {
 		GlobalConfig.Server.Port = v
 	}
-	if v := os.Getenv("BASE_BACKEND_GIN_MODE"); v != "" {
+	if v := os.Getenv("QM_ERP_GIN_MODE"); v != "" {
 		GlobalConfig.Server.Mode = v
 	}
-	if v := os.Getenv("BASE_BACKEND_DB_TYPE"); v != "" {
+	if v := os.Getenv("QM_ERP_DB_TYPE"); v != "" {
 		GlobalConfig.Database.Type = v
 	}
-	if v := os.Getenv("BASE_BACKEND_DB_DSN"); v != "" {
+	if v := os.Getenv("QM_ERP_DB_DSN"); v != "" {
 		GlobalConfig.Database.Type = "sqlite"
 		GlobalConfig.Database.SQLite.DSN = v
 	}
-	if v := os.Getenv("BASE_BACKEND_JWT_SECRET"); v != "" {
+	if v := os.Getenv("QM_ERP_JWT_SECRET"); v != "" {
 		GlobalConfig.JWT.Secret = v
 	}
-	if v := os.Getenv("BASE_BACKEND_JWT_EXPIRE_SECONDS"); v != "" {
+	if v := os.Getenv("QM_ERP_JWT_EXPIRE_SECONDS"); v != "" {
 		if i, err := strconv.Atoi(v); err == nil {
 			GlobalConfig.JWT.ExpireSeconds = i
 		}

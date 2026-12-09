@@ -22,3 +22,12 @@ export const getUserList = (params) => request.get('/users', { params })
 export const createUser = (data) => request.post('/users', data)
 export const getAllRoles = () => request.get('/roles/all')
 export const getDepartmentTree = () => request.get('/departments/tree')
+
+// 鲜果收购（移动端只做开单、列表、详情三页）
+export const getReceiptList = (params) => request.get('/purchase-receipts', { params })
+export const getReceipt = (id) => request.get(`/purchase-receipts/${id}`)
+export const createReceipt = (data) => request.post('/purchase-receipts', data)
+export const syncReceipts = (items) => request.post('/purchase-receipts/sync', { items })
+export const getSupplierOptions = (params) => request.get('/suppliers/options', { params })
+export const getMaterialOptions = (params) => request.get('/materials/options', { params })
+export const quotePrice = (params) => request.get('/purchase-prices/quote', { params })

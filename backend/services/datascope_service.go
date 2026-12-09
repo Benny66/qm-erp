@@ -1,9 +1,9 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
 	"errors"
+	"qm-erp/database"
+	"qm-erp/models"
 	"sort"
 
 	"gorm.io/gorm"
@@ -14,12 +14,13 @@ import (
 // 无规则时 Scope 为空串、DeptIDs 为空数组——前端据此显示「未配置（全量）」，不得
 // 默认选中某一档（默认成 self 会让管理员以为已收紧，实际是配错）。
 type RoleDataScopeDTO struct {
-	Resource string `json:"resource"`
-	Scope    string `json:"scope"`
-	DeptIDs  []uint `json:"dept_ids"`
+	Resource     string `json:"resource"`
+	Scope        string `json:"scope"`
+	DeptIDs      []uint `json:"dept_ids"`
+	WarehouseIDs []uint `json:"warehouse_ids"`
 }
 
-// validDataScopes 五档合法取值。未知档位一律拒绝（fail-closed），
+// validDataScopes 合法档位。未知档位一律拒绝（fail-closed），
 // 不允许「写进库里但解析时当空集」这种静默失效。
 var validDataScopes = map[string]bool{
 	models.DataScopeAll:          true,
@@ -27,13 +28,15 @@ var validDataScopes = map[string]bool{
 	models.DataScopeDept:         true,
 	models.DataScopeSelf:         true,
 	models.DataScopeCustom:       true,
+	models.DataScopeWarehouse:    true,
 }
 
 // GetRoleDataScope 读取角色的数据范围配置（本期 resource 固定为 "*"）。
 func GetRoleDataScope(roleID uint) (*RoleDataScopeDTO, error) {
 	dto := &RoleDataScopeDTO{
-		Resource: models.DataScopeResourceAll,
-		DeptIDs:  []uint{},
+		Resource:     models.DataScopeResourceAll,
+		DeptIDs:      []uint{},
+		WarehouseIDs: []uint{},
 	}
 
 	var rule models.DataScopeRule
@@ -59,25 +62,46 @@ func GetRoleDataScope(roleID uint) (*RoleDataScopeDTO, error) {
 	if len(deptIDs) > 0 {
 		dto.DeptIDs = deptIDs
 	}
+
+	var warehouseIDs []uint
+	if err := database.DB.Model(&models.DataScopeRuleWarehouse{}).
+		Where("rule_id = ?", rule.ID).
+		Order("warehouse_id ASC").
+		Pluck("warehouse_id", &warehouseIDs).Error; err != nil {
+		return nil, err
+	}
+	if len(warehouseIDs) > 0 {
+		dto.WarehouseIDs = warehouseIDs
+	}
 	return dto, nil
 }
 
-// SetRoleDataScope 写入角色的数据范围配置（(role_id, resource) upsert）。
+// SetRoleDataScope 写入角色的数据范围配置（兼容旧调用：不含仓库集合）。
+func SetRoleDataScope(roleID uint, scope string, deptIDs []uint) error {
+	return SetRoleDataScopeWithWarehouses(roleID, scope, deptIDs, nil)
+}
+
+// SetRoleDataScopeWithWarehouses 写入角色的数据范围配置（(role_id, resource) upsert）。
 //
 // 落库语义：
 //   - resource 由服务端固定为 "*"，不接受客户端传入（本期不按资源细分）。
-//   - scope = custom 必须带非空部门集合；非 custom 档一律清空历史部门集合——否则切档后
-//     残留的旧集合会在下次切回 custom 时静默生效，管理员看不到却实际收窄了范围。
+//   - scope = custom 必须带非空部门集合；scope = warehouse 必须带非空仓库集合。
+//   - 非当前档位的集合一律清空——否则切档后残留的旧集合会在下次切回时静默生效，
+//     管理员看不到却实际收窄了范围。
 //   - 档位非法时直接返回错误、不开启事务，保证「库里不得有任何变更」。
-func SetRoleDataScope(roleID uint, scope string, deptIDs []uint) error {
+func SetRoleDataScopeWithWarehouses(roleID uint, scope string, deptIDs, warehouseIDs []uint) error {
 	if !validDataScopes[scope] {
 		return errors.New("无效的数据范围档位")
 	}
 
-	// 0 是「根」标记而非真实部门 id，混进 custom 集合会让范围判定失效，入口处剔除。
+	// 0 是「根」标记而非真实 id，混进集合会让范围判定失效，入口处剔除。
 	ids := normalizeDeptIDs(deptIDs)
+	whIDs := normalizeDeptIDs(warehouseIDs)
 	if scope == models.DataScopeCustom && len(ids) == 0 {
 		return errors.New("自定义数据范围必须至少选择一个部门")
+	}
+	if scope == models.DataScopeWarehouse && len(whIDs) == 0 {
+		return errors.New("按仓库授权必须至少选择一个仓库")
 	}
 
 	var role models.Role
@@ -109,20 +133,35 @@ func SetRoleDataScope(roleID uint, scope string, deptIDs []uint) error {
 			}
 		}
 
-		// 全量替换（不是增量）：先清空历史部门集合，再按当前档位决定是否插入。
+		// 全量替换（不是增量）：先清空历史集合，再按当前档位决定是否插入。
 		if err := tx.Where("rule_id = ?", rule.ID).
 			Delete(&models.DataScopeRuleDepartment{}).Error; err != nil {
 			return err
 		}
-		if scope != models.DataScopeCustom {
-			return nil
+		if err := tx.Where("rule_id = ?", rule.ID).
+			Delete(&models.DataScopeRuleWarehouse{}).Error; err != nil {
+			return err
 		}
 
-		rows := make([]models.DataScopeRuleDepartment, 0, len(ids))
-		for _, deptID := range ids {
-			rows = append(rows, models.DataScopeRuleDepartment{RuleID: rule.ID, DepartmentID: deptID})
+		if scope == models.DataScopeCustom {
+			rows := make([]models.DataScopeRuleDepartment, 0, len(ids))
+			for _, deptID := range ids {
+				rows = append(rows, models.DataScopeRuleDepartment{RuleID: rule.ID, DepartmentID: deptID})
+			}
+			if err := tx.Create(&rows).Error; err != nil {
+				return err
+			}
 		}
-		return tx.Create(&rows).Error
+		if scope == models.DataScopeWarehouse {
+			rows := make([]models.DataScopeRuleWarehouse, 0, len(whIDs))
+			for _, whID := range whIDs {
+				rows = append(rows, models.DataScopeRuleWarehouse{RuleID: rule.ID, WarehouseID: whID})
+			}
+			if err := tx.Create(&rows).Error; err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
@@ -193,12 +232,15 @@ func ResolveDataScope(userID uint, isAdmin bool, resource string) (*models.DataS
 	// 只按需取数据：按部门解析时的用户 dept_id + 部门全表，custom 档的部门集合。
 	needDeptTree := false
 	customRuleIDs := make([]uint, 0, len(picked))
+	warehouseRuleIDs := make([]uint, 0, len(picked))
 	for _, rule := range picked {
 		switch rule.Scope {
 		case models.DataScopeDept, models.DataScopeDeptAndChild:
 			needDeptTree = true
 		case models.DataScopeCustom:
 			customRuleIDs = append(customRuleIDs, rule.ID)
+		case models.DataScopeWarehouse:
+			warehouseRuleIDs = append(warehouseRuleIDs, rule.ID)
 		}
 	}
 
@@ -230,8 +272,20 @@ func ResolveDataScope(userID uint, isAdmin bool, resource string) (*models.DataS
 		}
 	}
 
+	ruleWarehouses := make(map[uint][]uint, len(warehouseRuleIDs))
+	if len(warehouseRuleIDs) > 0 {
+		var rows []models.DataScopeRuleWarehouse
+		if err := database.DB.Where("rule_id IN ?", warehouseRuleIDs).Find(&rows).Error; err != nil {
+			return nil, err
+		}
+		for _, row := range rows {
+			ruleWarehouses[row.RuleID] = append(ruleWarehouses[row.RuleID], row.WarehouseID)
+		}
+	}
+
 	scope := &models.DataScope{}
 	deptSet := make(map[uint]bool)
+	warehouseSet := make(map[uint]bool)
 	for _, rule := range picked {
 		switch rule.Scope {
 		case models.DataScopeAll:
@@ -267,6 +321,14 @@ func ResolveDataScope(userID uint, isAdmin bool, resource string) (*models.DataS
 				}
 			}
 
+		case models.DataScopeWarehouse:
+			// 精确匹配仓库：配了哪个仓就只放行哪个仓的单据/库存。
+			for _, id := range ruleWarehouses[rule.ID] {
+				if id != 0 {
+					warehouseSet[id] = true
+				}
+			}
+
 		default:
 			// 未知档位不产生任何来源（fail-closed）：宁可空集，不可静默全量。
 		}
@@ -279,6 +341,15 @@ func ResolveDataScope(userID uint, isAdmin bool, resource string) (*models.DataS
 		}
 		sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
 		scope.DeptIDs = ids
+	}
+
+	if len(warehouseSet) > 0 {
+		ids := make([]uint, 0, len(warehouseSet))
+		for id := range warehouseSet {
+			ids = append(ids, id)
+		}
+		sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+		scope.WarehouseIDs = ids
 	}
 
 	return scope, nil

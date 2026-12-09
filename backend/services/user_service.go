@@ -1,10 +1,10 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
-	"base-backend/utils"
 	"errors"
+	"qm-erp/database"
+	"qm-erp/models"
+	"qm-erp/utils"
 )
 
 // GetUserList 分页查询用户列表。

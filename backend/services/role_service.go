@@ -1,9 +1,9 @@
 package services
 
 import (
-	"base-backend/database"
-	"base-backend/models"
 	"errors"
+	"qm-erp/database"
+	"qm-erp/models"
 )
 
 // GetRoleList 分页查询角色列表
@@ -84,6 +84,7 @@ func DeleteRole(id uint) error {
 	database.DB.Model(&models.DataScopeRule{}).Where("role_id = ?", id).Pluck("id", &ruleIDs)
 	if len(ruleIDs) > 0 {
 		database.DB.Where("rule_id IN ?", ruleIDs).Delete(&models.DataScopeRuleDepartment{})
+		database.DB.Where("rule_id IN ?", ruleIDs).Delete(&models.DataScopeRuleWarehouse{})
 	}
 	database.DB.Where("role_id = ?", id).Delete(&models.DataScopeRule{})
 

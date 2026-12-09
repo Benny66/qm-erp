@@ -34,9 +34,9 @@ echo "==> 构建后端..."
 (cd "$BACKEND_DIR" && go build -o "$BIN_FILE" .)
 
 echo "==> 启动服务（端口 ${PORT}，临时 db ${DB_FILE}）..."
-BASE_BACKEND_SERVER_PORT="$PORT" \
-BASE_BACKEND_DB_DSN="$DB_FILE" \
-BASE_BACKEND_GIN_MODE=release \
+QM_ERP_SERVER_PORT="$PORT" \
+QM_ERP_DB_DSN="$DB_FILE" \
+QM_ERP_GIN_MODE=release \
 "$BIN_FILE" >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 

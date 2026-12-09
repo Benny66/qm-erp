@@ -28,7 +28,7 @@ database:
     charset: "utf8mb4"
 
 jwt:
-  secret: "base-backend-secret-key-change-me"
+  secret: "57e545df0f18a6f8719509bec85ce65af662935c90ba48142f001e0997de9f62"
   expire_seconds: 3600
 
 # 微信小程序登录配置（仅当需要 mp-login 时填写，由具体项目按需启用）

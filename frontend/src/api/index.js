@@ -72,3 +72,120 @@ export const clearOperationLog = () => request.delete('/logs/operation')
 
 // ==================== 系统信息 ====================
 export const getSystemInfo = () => request.get('/system/info')
+
+// ==================== I-1 基础资料 ====================
+// 物料
+export const getMaterialList = (params) => request.get('/materials', { params })
+export const getMaterial = (id) => request.get(`/materials/${id}`)
+export const getMaterialOptions = (params) => request.get('/materials/options', { params })
+export const createMaterial = (data) => request.post('/materials', data)
+export const updateMaterial = (id, data) => request.put(`/materials/${id}`, data)
+export const deleteMaterial = (id) => request.delete(`/materials/${id}`)
+export const setMaterialStatus = (id, data) => request.put(`/materials/${id}/status`, data)
+export const getMaterialTemplate = () => request.get('/materials/import-template', { responseType: 'blob' })
+export const exportMaterials = (params) => request.get('/materials/export', { params, responseType: 'blob' })
+export const importMaterials = (formData) => request.post('/materials/import', formData)
+
+// 供应商
+export const getSupplierList = (params) => request.get('/suppliers', { params })
+export const getSupplier = (id) => request.get(`/suppliers/${id}`)
+export const getSupplierOptions = (params) => request.get('/suppliers/options', { params })
+export const createSupplier = (data) => request.post('/suppliers', data)
+export const updateSupplier = (id, data) => request.put(`/suppliers/${id}`, data)
+export const deleteSupplier = (id) => request.delete(`/suppliers/${id}`)
+export const setSupplierStatus = (id, data) => request.put(`/suppliers/${id}/status`, data)
+export const getSupplierTemplate = () => request.get('/suppliers/import-template', { responseType: 'blob' })
+export const importSuppliers = (formData) => request.post('/suppliers/import', formData)
+
+// 客户
+export const getCustomerList = (params) => request.get('/customers', { params })
+export const getCustomer = (id) => request.get(`/customers/${id}`)
+export const getCustomerOptions = () => request.get('/customers/options')
+export const createCustomer = (data) => request.post('/customers', data)
+export const updateCustomer = (id, data) => request.put(`/customers/${id}`, data)
+export const deleteCustomer = (id) => request.delete(`/customers/${id}`)
+
+// 仓库 / 库位
+export const getWarehouseList = (params) => request.get('/warehouses', { params })
+export const getWarehouse = (id) => request.get(`/warehouses/${id}`)
+export const getWarehouseOptions = (params) => request.get('/warehouses/options', { params })
+export const createWarehouse = (data) => request.post('/warehouses', data)
+export const updateWarehouse = (id, data) => request.put(`/warehouses/${id}`, data)
+export const deleteWarehouse = (id) => request.delete(`/warehouses/${id}`)
+export const getWarehouseLocations = (params) => request.get('/warehouses/locations', { params })
+export const createWarehouseLocation = (data) => request.post('/warehouses/locations', data)
+export const deleteWarehouseLocation = (id) => request.delete(`/warehouses/locations/${id}`)
+
+// 腌制池
+export const getPoolList = (params) => request.get('/pools', { params })
+export const getPool = (id) => request.get(`/pools/${id}`)
+export const getPoolOptions = (params) => request.get('/pools/options', { params })
+export const getPoolStats = () => request.get('/pools/stats')
+export const createPool = (data) => request.post('/pools', data)
+export const updatePool = (id, data) => request.put(`/pools/${id}`, data)
+export const getPoolTemplate = () => request.get('/pools/import-template', { responseType: 'blob' })
+export const importPools = (formData) => request.post('/pools/import', formData)
+
+// 收购价格表
+export const getPriceList = (params) => request.get('/purchase-prices', { params })
+export const getPrice = (id) => request.get(`/purchase-prices/${id}`)
+export const createPrice = (data) => request.post('/purchase-prices', data)
+export const updatePrice = (id, data) => request.put(`/purchase-prices/${id}`, data)
+export const deletePrice = (id) => request.delete(`/purchase-prices/${id}`)
+export const submitPrice = (id) => request.put(`/purchase-prices/${id}/submit`)
+export const approvePrice = (id) => request.put(`/purchase-prices/${id}/approve`)
+export const voidPrice = (id) => request.put(`/purchase-prices/${id}/void`)
+export const quotePrice = (params) => request.get('/purchase-prices/quote', { params })
+
+// 工序模板
+export const getProcessList = (params) => request.get('/process-templates', { params })
+export const getProcessTemplate = (id) => request.get(`/process-templates/${id}`)
+export const createProcessTemplate = (data) => request.post('/process-templates', data)
+export const newProcessVersion = (id) => request.post(`/process-templates/${id}/version`)
+export const updateProcessTemplate = (id, data) => request.put(`/process-templates/${id}`, data)
+export const publishProcessTemplate = (id) => request.put(`/process-templates/${id}/publish`)
+export const disableProcessTemplate = (id) => request.put(`/process-templates/${id}/disable`)
+export const deleteProcessTemplate = (id) => request.delete(`/process-templates/${id}`)
+
+// 历史批次映射 / 期初库存
+export const getBatchMappingList = (params) => request.get('/batch-mappings', { params })
+export const resolveBatchMapping = (params) => request.get('/batch-mappings/resolve', { params })
+export const createBatchMapping = (data) => request.post('/batch-mappings', data)
+export const updateBatchMapping = (id, data) => request.put(`/batch-mappings/${id}`, data)
+export const deleteBatchMapping = (id) => request.delete(`/batch-mappings/${id}`)
+export const getBatchMappingTemplate = () => request.get('/batch-mappings/import-template', { responseType: 'blob' })
+export const importBatchMappings = (formData) => request.post('/batch-mappings/import', formData)
+export const getInitialBatchTemplate = () => request.get('/inventory/initial-template', { responseType: 'blob' })
+export const importInitialBatches = (formData) => request.post('/inventory/initial-import', formData)
+
+// ===== 鲜果收购 =====
+export const getReceiptList = (params) => request.get('/purchase-receipts', { params })
+export const getReceipt = (id) => request.get(`/purchase-receipts/${id}`)
+export const createReceipt = (data) => request.post('/purchase-receipts', data)
+export const updateReceipt = (id, data) => request.put(`/purchase-receipts/${id}`, data)
+export const inspectReceipt = (id, data) => request.put(`/purchase-receipts/${id}/inspect`, data)
+export const voidReceipt = (id, data) => request.put(`/purchase-receipts/${id}/void`, data)
+export const syncReceipts = (items) => request.post('/purchase-receipts/sync', { items })
+export const exportInspection = (params) =>
+  request.get('/purchase-receipts/export/inspection', { params, responseType: 'blob' })
+
+// ===== 结算 =====
+export const getSettlementList = (params) => request.get('/settlements', { params })
+export const getSettlement = (id) => request.get(`/settlements/${id}`)
+export const createSettlement = (data) => request.post('/settlements', data)
+export const addSettlementPayment = (id, data) => request.put(`/settlements/${id}/payments`, data)
+
+// ===== 报表 =====
+export const getPurchaseDaily = (params) => request.get('/reports/purchase/daily', { params })
+
+// ===== 批次库存 =====
+export const getInventoryBatchList = (params) => request.get('/inventory/batches', { params })
+export const getInventoryBatch = (id) => request.get(`/inventory/batches/${id}`)
+export const freezeInventoryBatch = (id, data) => request.put(`/inventory/batches/${id}/freeze`, data)
+export const exportInventoryBatches = (params) =>
+  request.get('/inventory/batches/export', { params, responseType: 'blob' })
+export const getInventoryCheckList = (params) => request.get('/inventory/checks', { params })
+export const getInventoryCheck = (id) => request.get(`/inventory/checks/${id}`)
+export const createInventoryCheck = (data) => request.post('/inventory/checks', data)
+export const saveInventoryCheck = (id, data) => request.put(`/inventory/checks/${id}`, data)
+export const approveInventoryCheck = (id) => request.put(`/inventory/checks/${id}/approve`)

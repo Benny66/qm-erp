@@ -83,3 +83,19 @@ make smoke-report # 报表展示件：指标卡占位态、图表容器尺寸监
 make gen name=<模块名>                       # 生成新模块骨架（自建分组）
 make gen name=<模块名> group=<分组 path>     # 生成新模块骨架（注入已有分组）
 ```
+
+## I-1 业务模块（mvp-i1-foundation-purchase）
+
+| 我要找 | 去这里 |
+|---|---|
+| 收购全链路（开单/改价/验收/作废/离线同步/结算/日报/查验导出） | `backend/services/purchase_service.go` + `controllers/purchase.go` |
+| 基础资料（物料/供应商客户/仓库池罐/价格/工序/批次映射） | `backend/services/{material,partner,warehouse,price,process,batch_mapping}_service.go` |
+| 批次库存（台账/流水/冻结/盘点/期初） | `backend/services/inventory_service.go`、`inventory_batch_service.go` |
+| 收购与库存路由 | `backend/router/router.go`（`/purchase-receipts`、`/settlements`、`/reports/purchase`、`/inventory`） |
+| 业务模型 | `backend/models/{master,purchase,inventory,attachment,audit_change}.go` |
+| 内置工序模板种子 | `backend/database/seed_process.go`；演示主数据 `database/seed_demo.go`（仅 debug） |
+| PC 页面 | `frontend/src/views/{master,purchase,inventory}/` |
+| 移动端收购 | `mobile/src/views/purchase/`、`utils/offlineQueue.js` |
+| 规格与进度真源 | `openspec/changes/mvp-i1-foundation-purchase/{proposal,design,tasks}.md` 与 `specs/` |
+| 验收证据 | `docs/验收记录-I-1.md`、`backend/scripts/smoke-purchase.sh` |
+

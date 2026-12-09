@@ -1,9 +1,9 @@
 package controllers
 
 import (
-	"base-backend/models"
-	"base-backend/services"
-	"base-backend/utils"
+	"qm-erp/models"
+	"qm-erp/services"
+	"qm-erp/utils"
 
 	"github.com/gin-gonic/gin"
 )

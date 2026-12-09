@@ -1,10 +1,10 @@
 package controllers
 
 import (
-	"base-backend/middleware"
-	"base-backend/models"
-	"base-backend/services"
-	"base-backend/utils"
+	"qm-erp/middleware"
+	"qm-erp/models"
+	"qm-erp/services"
+	"qm-erp/utils"
 	"strconv"
 
 	"github.com/gin-gonic/gin"

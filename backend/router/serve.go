@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"base-backend/utils"
+	"qm-erp/utils"
 
 	"github.com/gin-gonic/gin"
 )
@@ -60,7 +60,7 @@ func dirExists(path string) bool {
 }
 
 // serveMobile 服务移动端 H5 单页：dist-mobile/ 中存在目标文件则原样返回
-//（含 /m/assets/* 静态资源，构建产物以 /m/ 为 base 引用）；否则回退返回
+// （含 /m/assets/* 静态资源，构建产物以 /m/ 为 base 引用）；否则回退返回
 // dist-mobile/index.html，使移动端 history 子路由（如 /m/login）直达/刷新不 404，
 // 与桌面 NoRoute 的 SPA 回退对称。
 func serveMobile(c *gin.Context) {

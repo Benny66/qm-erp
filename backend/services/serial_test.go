@@ -14,6 +14,9 @@ import (
 
 const serialTestEntity Entity = "test-order"
 
+// serialTestBatchEntity 验证 3 位批次流水（PRD 7.2），前缀不能与已登记类型重复。
+const serialTestBatchEntity Entity = "test-batch"
+
 var registerTestSerialOnce sync.Once
 
 // newSerialTestDB 建一个临时 SQLite 与单列表，并把公司级单据类型登记好。
@@ -25,6 +28,7 @@ func newSerialTestDB(t *testing.T) *gorm.DB {
 
 	registerTestSerialOnce.Do(func() {
 		RegisterSerial(serialTestEntity, "test_orders", "serial_no", "TST")
+		RegisterSerialWidth(serialTestBatchEntity, "test_batches", "batch_no", "BT", 3)
 	})
 
 	dsn := filepath.Join(t.TempDir(), "serial.db")
@@ -39,6 +43,12 @@ func newSerialTestDB(t *testing.T) *gorm.DB {
 		serial_no TEXT NOT NULL UNIQUE
 	)`).Error; err != nil {
 		t.Fatalf("建测试表失败: %v", err)
+	}
+	if err := db.Exec(`CREATE TABLE test_batches (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		batch_no TEXT NOT NULL UNIQUE
+	)`).Error; err != nil {
+		t.Fatalf("建批次测试表失败: %v", err)
 	}
 	sqlDB, err := db.DB()
 	if err != nil {
@@ -205,5 +215,33 @@ func Test_NextOrRetry_Concurrent20NoDuplicate(t *testing.T) {
 		if !seen[want] {
 			t.Errorf("缺少单据号 %s", want)
 		}
+	}
+}
+
+func Test_Next_BatchThreeDigits(t *testing.T) {
+	db := newSerialTestDB(t)
+	at := time.Date(2026, 12, 8, 9, 0, 0, 0, time.Local)
+
+	for i, want := range []string{"BT20261208001", "BT20261208002"} {
+		no, err := NextOrRetry(db, serialTestBatchEntity, at, func(no string) error {
+			return db.Exec("INSERT INTO test_batches (batch_no) VALUES (?)", no).Error
+		})
+		if err != nil {
+			t.Fatalf("第 %d 个批次取号失败: %v", i+1, err)
+		}
+		if no != want {
+			t.Fatalf("第 %d 个批次号 = %q，期望 %q（批次为 3 位流水）", i+1, no, want)
+		}
+	}
+
+	// 前缀隔离：同一天的单据号与批次号互不影响。
+	order, err := NextOrRetry(db, serialTestEntity, at, func(no string) error {
+		return insertTestOrder(t, db, no)
+	})
+	if err != nil {
+		t.Fatalf("同日取单据号失败: %v", err)
+	}
+	if order != "TST202612080001" {
+		t.Fatalf("单据号 = %q，期望 TST202612080001（不与批次前缀串号）", order)
 	}
 }
