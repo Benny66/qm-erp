@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @page { size: 1080px 1440px; margin: 0; }
+  body {
+    width: 1080px; height: 1440px; overflow: hidden;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #F4F1E6; color: #12352A;
+  }
+  .poster { position: relative; width: 1080px; height: 1440px; overflow: hidden; background:
+    radial-gradient(1100px 700px at 88% 8%, rgba(168,211,91,.18), transparent 62%),
+    radial-gradient(900px 600px at 0% 100%, rgba(31,107,79,.11), transparent 60%),
+    #F4F1E6; }
+  .grain { position:absolute; inset:0; opacity:.32; background-image:
+    linear-gradient(rgba(18,53,42,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(18,53,42,.035) 1px, transparent 1px);
+    background-size: 44px 44px; }
+  .branch { position: absolute; right: -70px; top: 90px; width: 430px; opacity: .10; }
+  .topbar { position: relative; z-index: 2; height: 116px; background: #0B2F24; color: #fff;
+    padding: 0 62px; display: flex; align-items: center; gap: 16px; }
+  .logo-wrap { width: 58px; height: 58px; border-radius: 16px; background: #fff; display:flex; align-items:center; justify-content:center; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  .logo-wrap img { width: 50px; height: 50px; border-radius: 13px; }
+  .brand-name { font-size: 28px; font-weight: 800; letter-spacing: .02em; line-height: 1.1; }
+  .brand-sub { font-size: 13px; color: #B9D8C8; letter-spacing: .16em; margin-top: 5px; }
+  .top-right { margin-left: auto; display:flex; align-items:center; gap: 10px; font-size: 13px; color: #D8EADF; }
+  .top-right .dot { width: 7px; height: 7px; border-radius: 50%; background: #A8D35B; box-shadow: 0 0 0 5px rgba(168,211,91,.12); }
+  .hero { position: relative; z-index: 2; padding: 52px 62px 0; }
+  .eyebrow { display:flex; align-items:center; gap: 12px; font-size: 16px; letter-spacing: .18em; color:#1F6B4F; font-weight: 700; }
+  .eyebrow::before { content:''; width: 42px; height: 3px; background:#A8D35B; border-radius: 2px; }
+  h1 { margin-top: 18px; font-size: 82px; line-height: 1.13; letter-spacing: -.035em; font-weight: 900; color:#0B2F24; }
+  h1 .accent { color:#1F6B4F; position: relative; }
+  h1 .accent::after { content:''; position:absolute; left: 2px; right: 2px; bottom: 5px; height: 13px; background: rgba(168,211,91,.58); border-radius: 2px; z-index:-1; }
+  .sub { margin-top: 20px; font-size: 24px; line-height: 1.65; color:#3F5B4F; letter-spacing:.01em; }
+  .meta { display:flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  .pill { font-size: 14px; color:#1F6B4F; border:1px solid rgba(31,107,79,.24); background: rgba(255,255,255,.52); padding: 8px 14px; border-radius: 999px; font-weight: 600; }
+  .pill.dark { background:#0B2F24; color:#EAF7EF; border-color:#0B2F24; }
+  .showcase { position: relative; z-index: 2; margin: 30px 62px 0; height: 376px; padding: 16px; border-radius: 24px; background:#0B2F24; box-shadow: 0 24px 48px rgba(11,47,36,.20); display:grid; grid-template-columns: 1.52fr 1fr; gap: 14px; }
+  .shot { border-radius: 12px; overflow: hidden; background:#fff; position:relative; box-shadow: 0 10px 26px rgba(0,0,0,.18); }
+  .shot img { width:100%; height:100%; object-fit: cover; object-position: top left; display:block; }
+  .shot .label { position:absolute; left:10px; bottom:10px; z-index:2; font-size:12px; font-weight:700; color:#0B2F24; background: rgba(255,255,255,.92); padding:5px 9px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,.10); }
+  .main-shot { display:flex; flex-direction:column; }
+  .winbar { height: 30px; background:#E9E4D6; display:flex; align-items:center; gap:6px; padding:0 12px; flex: 0 0 auto; }
+  .winbar i { width:7px; height:7px; border-radius:50%; background:#B9C4B8; display:block; }
+  .winbar span { margin-left: 8px; font-size:11px; color:#718278; }
+  .main-shot .body { flex:1; overflow:hidden; }
+  .main-shot .label { left:auto; right:10px; }
+  .side { display:flex; flex-direction:column; gap:14px; min-width:0; }
+  .side .shot { flex:1; }
+  .side .shot img { object-position: top center; }
+  .features { position: relative; z-index:2; margin: 26px 62px 0; display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .feature { background: rgba(255,255,255,.78); border:1px solid rgba(18,53,42,.10); border-radius: 15px; padding: 15px 17px; display:flex; gap: 13px; min-height: 96px; }
+  .icon { flex:0 0 38px; width:38px; height:38px; border-radius: 10px; background:#0B2F24; display:flex; align-items:center; justify-content:center; }
+  .icon svg { width:21px; height:21px; stroke:#A8D35B; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .feature h3 { font-size: 18px; line-height:1.3; color:#0B2F24; font-weight:800; }
+  .feature p { margin-top: 5px; font-size: 13px; line-height:1.55; color:#5B6E64; }
+  .flow { position: relative; z-index:2; margin: 20px 62px 0; background:#1F6B4F; color:#F2F8F4; border-radius: 14px; padding: 14px 18px; display:flex; align-items:center; gap: 14px; }
+  .flow .tag { flex:0 0 auto; font-size: 12px; font-weight:800; color:#0B2F24; background:#A8D35B; padding: 5px 9px; border-radius: 5px; letter-spacing:.08em; }
+  .flow .steps { font-size: 13px; letter-spacing:.01em; white-space: nowrap; }
+  .flow .steps b { color:#fff; font-weight:700; }
+  .flow .steps em { font-style:normal; color:#A8D35B; padding:0 6px; }
+  .footer { position:absolute; z-index:2; left:62px; right:62px; bottom: 30px; display:flex; align-items:flex-end; justify-content:space-between; border-top:1px solid rgba(18,53,42,.18); padding-top: 14px; }
+  .footer .left { font-size: 13px; color:#345247; letter-spacing:.04em; }
+  .footer .left b { display:block; font-size: 17px; color:#0B2F24; margin-bottom: 5px; letter-spacing:.02em; }
+  .footer .right { text-align:right; font-size: 12px; color:#5E7167; line-height:1.7; }
+  .footer .right b { color:#1F6B4F; }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="grain"></div>
+  <svg class="branch" viewBox="0 0 420 420" aria-hidden="true">
+    <path d="M40 390 C120 300, 150 220, 210 150 C250 105, 310 70, 390 48" fill="none" stroke="#12352A" stroke-width="7" stroke-linecap="round"/>
+    <path d="M210 150 C190 110, 190 80, 205 40" fill="none" stroke="#12352A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M255 112 C280 95, 305 92, 335 98" fill="none" stroke="#12352A" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#12352A">
+      <circle cx="205" cy="40" r="12"/><circle cx="335" cy="98" r="11"/><circle cx="390" cy="48" r="9"/>
+      <circle cx="160" cy="210" r="10"/><circle cx="120" cy="300" r="8"/>
+    </g>
+    <g fill="#12352A" opacity=".7">
+      <ellipse cx="285" cy="140" rx="20" ry="8" transform="rotate(-35 285 140)"/>
+      <ellipse cx="330" cy="145" rx="18" ry="7" transform="rotate(18 330 145)"/>
+      <ellipse cx="250" cy="82" rx="17" ry="7" transform="rotate(-62 250 82)"/>
+    </g>
+  </svg>
+
+  <div class="topbar">
+    <div class="logo-wrap"><img src="logo.png" alt="qm-erp"></div>
+    <div>
+      <div class="brand-name">青梅 ERP</div>
+      <div class="brand-sub">QM-ERP / 普宁青梅加工厂</div>
+    </div>
+    <div class="top-right"><span class="dot"></span>私有化部署 · 数据留在厂里</div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">青梅加工 · 全链路数字化</div>
+    <h1>从一颗青梅<br>到一笔<span class="accent">明白账</span></h1>
+    <div class="sub">收购、入池、生产、质检、库存，装进同一套系统。<br>每一批鲜果都有来路，每一笔成本都有去处。</div>
+    <div class="meta">
+      <span class="pill dark">PC + 移动 + 小程序</span>
+      <span class="pill">批次全程追溯</span>
+      <span class="pill">四类出库拦截</span>
+    </div>
+  </div>
+
+  <div class="showcase">
+    <div class="shot main-shot">
+      <div class="winbar"><i></i><i></i><i></i><span>收购单 / 进货查验</span></div>
+      <div class="body"><img src="preview-purchase.png" alt="鲜果收购"></div>
+      <div class="label">鲜果收购</div>
+    </div>
+    <div class="side">
+      <div class="shot"><img src="preview-pool-board-crop.png" alt="池位看板"><div class="label">池位看板</div></div>
+      <div class="shot"><img src="preview-quality.png" alt="不合格处置"><div class="label">不合格闭环</div></div>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 6h2l2.2 9.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.6L21 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17.5" cy="20" r="1.2"/></svg></div>
+      <div><h3>收购开单 30 秒</h3><p>毛重、皮重、扣杂自动算净重；超阈值改价先审后收。</p></div>
+    </div>
+    <div class="feature">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 8c2.5-2 5-2 7.5 0S16.5 10 20 8"/><path d="M4 12c2.5-2 5-2 7.5 0S16.5 14 20 12"/><path d="M4 16c2.5-2 5-2 7.5 0S16.5 18 20 16"/></svg></div>
+      <div><h3>一池多批，来源可追</h3><p>翻池、补盐、巡池、异常全留痕；异常未关不能出池。</p></div>
+    </div>
+    <div class="feature">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 20V9l6-4 6 4v11"/><path d="M15 20V12h6v8"/><path d="M7 12h2M7 15h2M17 15h2M3 20h18"/></svg></div>
+      <div><h3>BOM 领料，工序报工</h3><p>按配方展开需求，库存 FEFO 选批；出成率与损耗原因可查。</p></div>
+    </div>
+    <div class="feature">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div><h3>不合格即冻结</h3><p>降级、返工、报废、退回四类处置；报废/退回需两名审批人。</p></div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <span class="tag">已跑通</span>
+    <span class="steps"><b>鲜果收购</b><em>→</em><b>入池</b><em>→</em><b>出池转梅坯</b><em>→</em><b>生产工单</b><em>→</em><b>过程质检</b><em>→</em><b>梅坯入库</b></span>
+  </div>
+
+  <div class="footer">
+    <div class="left"><b>qm-erp · 青梅加工厂 ERP</b>鲜果收购 / 池与在制品 / 生产 / 质检 / 批次追溯</div>
+    <div class="right">PC 管理端 · 移动收购 H5 · 微信小程序<br><b>私有化部署 · SQLite</b></div>
+  </div>
+</div>
+</body>
+</html>

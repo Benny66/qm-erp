@@ -44,6 +44,18 @@
 
 ---
 
+## 产品海报
+
+<p align="center">
+  <a href="docs/poster/青梅ERP_产品海报_3240x4320.png">
+    <img src="docs/poster/青梅ERP_产品海报_3240x4320.png" alt="青梅 ERP 产品海报" width="420">
+  </a>
+</p>
+
+3:4 竖版，3240×4320 高清输出，使用真实收购单、池位看板与不合格处置界面排版。可编辑源文件见 [`docs/poster/海报源文件.html`](docs/poster/海报源文件.html)。
+
+---
+
 ## 核心能力
 
 - **鲜果收购**：过磅开单（净重 = 毛重 − 皮重 − 扣杂）、自动取价与超阈值改价审批、验收生成鲜果批次、离线 `client_uuid` 幂等同步。
@@ -163,7 +175,7 @@ qm-erp/
 ├── mobile/                  # Vue3 + Vant 移动收购 H5
 ├── miniapp/                 # uniapp 微信小程序
 ├── contracts/openapi.yaml   # 接口契约（字段与响应形状唯一真相）
-├── docs/                    # 规范文档、验收记录、截图、代码导航
+├── docs/                    # 规范文档、验收记录、截图、产品海报、代码导航
 ├── openspec/                # 规格驱动变更记录（changes + specs）
 ├── deps.yaml                # 依赖登记表
 ├── eslint.config.js         # 四端共享 ESLint 护栏
@@ -199,6 +211,7 @@ make gen name=asset_categories group=asset  # 注入已有分组，URL /asset/as
 | 协议 / 鉴权 / 配置 / 依赖 | `docs/API协议.md`、`docs/鉴权与权限.md`、`docs/配置体系.md`、`docs/依赖管理.md` |
 | I-2 规格与设计 | [`openspec/changes/i2-pool-production/`](openspec/changes/i2-pool-production/) |
 | 默认角色/成员/字典与操作指引 | [`docs/操作指引.md`](docs/操作指引.md) |
+| 产品海报与可编辑源文件 | [`docs/poster/`](docs/poster/) |
 
 ---
 
