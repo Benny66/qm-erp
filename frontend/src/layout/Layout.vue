@@ -15,6 +15,7 @@
       </div>
       <el-menu
         :default-active="$route.path"
+        :default-openeds="defaultOpeneds"
         :collapse="isCollapse"
         router
         background-color="#001529"
@@ -124,13 +125,14 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAppStore } from '@/stores/app'
 import { changePassword } from '@/api'
 import AppFooter from '@/components/AppFooter.vue'
 import PageGuideButton from '@/guide/PageGuideButton.vue'
 
+const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 
@@ -184,6 +186,17 @@ const menus = computed(() => {
     })
   }
   return result
+})
+
+// 首屏直接落在某个分组子页（刷新/深链）时，让对应分组在首次渲染就是展开态。
+// 否则 Element Plus 会在布局完成前启动展开动画，max-height 卡在 0，子菜单会叠在后续菜单上。
+const defaultOpeneds = computed(() => {
+  const current = menus.value.find(
+    (item) =>
+      !item.standalone &&
+      (route.path === item.path || route.path.startsWith(`${item.path}/`))
+  )
+  return current ? [current.path] : []
 })
 
 const passwordDialog = ref(false)
@@ -288,6 +301,16 @@ onMounted(() => {
 }
 .menu::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.4);
+}
+/* Element Plus 的 inline 子菜单靠 max-height 过渡展开。首屏直达子页或路由切换时，
+   过渡可能停在 max-height: 0，子项会溢出叠到后续菜单上。这里让展开态直接按内容高度布局；
+   关闭态仍由 v-show 的 display: none 控制，不会露出。 */
+.menu :deep(.el-menu--inline) {
+  max-height: none !important;
+}
+/* 收起时不等 max-height 过渡（该过渡在上面的展开规则下不会触发 transitionend），直接隐藏。 */
+.menu :deep(.el-menu--inline.el-collapse-transition-leave-active) {
+  display: none !important;
 }
 /* 折叠态无需滚动槽补偿：折叠时菜单只剩单行图标项（子菜单为 teleport 弹层，不占菜单区高度），
    正常视口下不溢出即无滚动条；且 aside 的 64px/200px 宽度由 :width 绑定决定、滚动条在 aside 内部，
