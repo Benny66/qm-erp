@@ -1,14 +1,14 @@
 <template>
   <div>
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="order-actions">
         <el-input v-model="keyword" placeholder="工单号" clearable style="width: 180px" @keyup.enter="load" />
         <el-select v-model="status" placeholder="全部状态" clearable style="width: 140px"><el-option v-for="s in statuses" :key="s" :label="s" :value="s" /></el-select>
         <el-button type="primary" @click="load">查询</el-button>
         <div class="spacer" />
         <el-button v-permission="'production_orders:create'" type="primary" @click="visible = true">新建工单</el-button>
       </div>
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="order-table">
         <el-table-column prop="serial_no" label="工单号" width="150" />
         <el-table-column prop="status" label="状态" width="110" />
         <el-table-column prop="plan_qty" label="计划量" width="100" />

@@ -110,7 +110,7 @@ cd frontend && npm install && cd ..
 make dev
 ```
 
-访问 `http://localhost:5173`，默认账号 `admin / admin123`。
+访问 `http://localhost:5173`，默认账号 `admin / admin123`。开发模式另建 `boss`、`buyer1`、`wh1`、`qc1`、`qc2`、`pool1` 六个演示成员（密码均为 `123456`），角色分工见 [`docs/操作指引.md`](docs/操作指引.md)。
 
 | 服务 | 默认地址 |
 |---|---|
@@ -198,6 +198,7 @@ make gen name=asset_categories group=asset  # 注入已有分组，URL /asset/as
 | 接口契约 | [`contracts/openapi.yaml`](contracts/openapi.yaml) |
 | 协议 / 鉴权 / 配置 / 依赖 | `docs/API协议.md`、`docs/鉴权与权限.md`、`docs/配置体系.md`、`docs/依赖管理.md` |
 | I-2 规格与设计 | [`openspec/changes/i2-pool-production/`](openspec/changes/i2-pool-production/) |
+| 默认角色/成员/字典与操作指引 | [`docs/操作指引.md`](docs/操作指引.md) |
 
 ---
 

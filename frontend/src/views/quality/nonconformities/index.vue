@@ -1,12 +1,12 @@
 <template>
   <div>
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="nc-actions">
         <el-select v-model="status" placeholder="全部状态" clearable style="width: 130px"><el-option v-for="s in ['待审批','已批准','已关闭']" :key="s" :label="s" :value="s" /></el-select>
         <el-button type="primary" @click="load">查询</el-button>
         <span class="hint">报废销毁 / 退回供应商需两名不同审批人</span>
       </div>
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="nc-table">
         <el-table-column prop="serial_no" label="处置单号" width="150" />
         <el-table-column prop="batch_no" label="批次" width="140" />
         <el-table-column prop="qty" label="数量" width="100" />

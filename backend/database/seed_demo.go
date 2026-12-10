@@ -4,6 +4,8 @@ import (
 	"log"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"qm-erp/config"
 	"qm-erp/models"
 )
@@ -128,6 +130,72 @@ func seedDemoMasterData() {
 		for i := range items {
 			if err := DB.Create(&items[i]).Error; err != nil {
 				log.Printf("演示价格明细写入失败: %v", err)
+			}
+		}
+	}
+}
+
+// demoMemberSeed 演示成员：账号 -> 姓名 + 角色。
+type demoMemberSeed struct {
+	Username string
+	RealName string
+	Email    string
+	Phone    string
+	RoleCode string
+}
+
+var demoMemberSeeds = []demoMemberSeed{
+	{Username: "boss", RealName: "陈老板", Email: "boss@qm.local", Phone: "13800000011", RoleCode: "boss"},
+	{Username: "buyer1", RealName: "林采购", Email: "buyer1@qm.local", Phone: "13800000012", RoleCode: "purchase_manager"},
+	{Username: "wh1", RealName: "王仓管", Email: "wh1@qm.local", Phone: "13800000013", RoleCode: "warehouse_keeper"},
+	{Username: "qc1", RealName: "李质检", Email: "qc1@qm.local", Phone: "13800000014", RoleCode: "qc"},
+	{Username: "qc2", RealName: "张品控", Email: "qc2@qm.local", Phone: "13800000015", RoleCode: "qc_manager"},
+	{Username: "pool1", RealName: "陈池工", Email: "pool1@qm.local", Phone: "13800000016", RoleCode: "pool_worker"},
+}
+
+// seedDemoMembers 仅在 debug 模式创建演示成员，密码统一 123456。
+// 已存在账号不覆盖密码与资料，只补缺失的角色绑定。
+func seedDemoMembers() {
+	if config.GlobalConfig.Server.Mode != "debug" {
+		return
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte("123456"), bcrypt.DefaultCost)
+	if err != nil {
+		log.Printf("演示成员密码生成失败: %v", err)
+		return
+	}
+
+	for _, seed := range demoMemberSeeds {
+		var user models.User
+		err := DB.Where("username = ?", seed.Username).First(&user).Error
+		if err != nil {
+			user = models.User{
+				Username: seed.Username,
+				Password: string(hash),
+				RealName: seed.RealName,
+				Email:    seed.Email,
+				Phone:    seed.Phone,
+				Status:   1,
+				Remark:   "开发环境演示账号，密码 123456",
+			}
+			if err := DB.Create(&user).Error; err != nil {
+				log.Printf("演示成员 %s 创建失败: %v", seed.Username, err)
+				continue
+			}
+		}
+
+		var role models.Role
+		if err := DB.Where("code = ?", seed.RoleCode).First(&role).Error; err != nil {
+			log.Printf("演示成员 %s 缺少角色 %s: %v", seed.Username, seed.RoleCode, err)
+			continue
+		}
+
+		var bound int64
+		DB.Model(&models.UserRole{}).Where("user_id = ? AND role_id = ?", user.ID, role.ID).Count(&bound)
+		if bound == 0 {
+			if err := DB.Create(&models.UserRole{UserID: user.ID, RoleID: role.ID}).Error; err != nil {
+				log.Printf("演示成员 %s 绑定角色失败: %v", seed.Username, err)
 			}
 		}
 	}

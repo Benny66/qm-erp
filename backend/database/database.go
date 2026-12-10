@@ -302,24 +302,8 @@ func initBaseData() {
 	}
 	syncPermissions(permissions)
 
-	// 创建默认字典类型（通用示例，非业务绑定）
-	var dictCount int64
-	DB.Model(&models.DictType{}).Count(&dictCount)
-	if dictCount == 0 {
-		dictTypes := []models.DictType{
-			{Name: "用户状态", Code: "user_status", Description: "用户启用状态", Status: 1},
-			{Name: "通用状态", Code: "common_status", Description: "通用启用禁用状态", Status: 1},
-		}
-		DB.Create(&dictTypes)
-
-		dictItems := []models.DictItem{
-			{DictTypeID: 1, Label: "启用", Value: "1", Sort: 1, Status: 1},
-			{DictTypeID: 1, Label: "禁用", Value: "0", Sort: 2, Status: 1},
-			{DictTypeID: 2, Label: "是", Value: "1", Sort: 1, Status: 1},
-			{DictTypeID: 2, Label: "否", Value: "0", Sort: 2, Status: 1},
-		}
-		DB.Create(&dictItems)
-	}
+	// 默认字典：通用状态 + 青梅业务枚举。按 code / value 幂等补齐，老库升级也会补。
+	seedDefaultDictionaries()
 
 	// 为超级管理员角色分配所有权限（幂等：新增权限码自动纳入，使权限管理界面完整可见）
 	var adminRole models.Role
@@ -349,6 +333,89 @@ func initBaseData() {
 
 	// 开发环境演示主数据（企业/物料/池罐/价格）。生产模式自动跳过。
 	seedDemoMasterData()
+
+	// 开发环境演示成员：每个关键角色一个可登录账号，便于演示职责分离。
+	seedDemoMembers()
+}
+
+// dictSeed 默认字典定义。只补缺失项，不覆盖管理员改过的标签与排序。
+type dictSeed struct {
+	Code        string
+	Name        string
+	Description string
+	Items       []dictItemSeed
+}
+
+type dictItemSeed struct {
+	Label string
+	Value string
+	Sort  int
+}
+
+var defaultDictionarySeeds = []dictSeed{
+	{Code: "user_status", Name: "用户状态", Description: "用户启用/禁用", Items: []dictItemSeed{
+		{"启用", "1", 1}, {"禁用", "0", 2},
+	}},
+	{Code: "common_status", Name: "通用状态", Description: "通用是/否", Items: []dictItemSeed{
+		{"是", "1", 1}, {"否", "0", 2},
+	}},
+	{Code: "purchase_receipt_status", Name: "收购单状态", Description: "鲜果收购单生命周期", Items: []dictItemSeed{
+		{"草稿", "草稿", 1}, {"已过磅", "已过磅", 2}, {"待检", "待检", 3}, {"已入库", "已入库", 4},
+		{"已拒收", "已拒收", 5}, {"已结算", "已结算", 6}, {"已作废", "已作废", 7},
+	}},
+	{Code: "purchase_conclusion", Name: "收购验收结论", Description: "验级验收结论", Items: []dictItemSeed{
+		{"待检", "待检", 1}, {"合格", "合格", 2}, {"降级", "降级", 3}, {"拒收", "拒收", 4},
+	}},
+	{Code: "settlement_status", Name: "结算状态", Description: "收购结算与付款进度", Items: []dictItemSeed{
+		{"未结算", "未结算", 1}, {"部分结算", "部分结算", 2}, {"已结算", "已结算", 3},
+	}},
+	{Code: "pool_batch_status", Name: "池批次状态", Description: "在池批次生命周期", Items: []dictItemSeed{
+		{"在池", "在池", 1}, {"异常", "异常", 2}, {"已出池", "已出池", 3},
+	}},
+	{Code: "work_order_status", Name: "生产工单状态", Description: "工单从草稿到关闭", Items: []dictItemSeed{
+		{"草稿", "草稿", 1}, {"已下达", "已下达", 2}, {"领料中", "领料中", 3}, {"加工中", "加工中", 4},
+		{"已完工待检", "已完工待检", 5}, {"已入库", "已入库", 6}, {"已关闭", "已关闭", 7},
+	}},
+	{Code: "inspection_conclusion", Name: "检验结论", Description: "检验单判定结论", Items: []dictItemSeed{
+		{"合格", "合格", 1}, {"不合格", "不合格", 2}, {"让步接收", "让步接收", 3},
+	}},
+	{Code: "nonconformity_disposal", Name: "不合格处置方式", Description: "不合格品处置可选方式", Items: []dictItemSeed{
+		{"返工", "返工", 1}, {"降级", "降级", 2}, {"报废销毁", "报废销毁", 3}, {"退回供应商", "退回供应商", 4},
+	}},
+	{Code: "inbound_type", Name: "入库类型", Description: "梅坯与辅料包材入库", Items: []dictItemSeed{
+		{"梅坯", "梅坯", 1}, {"辅料包材", "辅料包材", 2},
+	}},
+}
+
+// seedDefaultDictionaries 幂等创建默认字典与字典项。
+func seedDefaultDictionaries() {
+	for _, seed := range defaultDictionarySeeds {
+		var dt models.DictType
+		err := DB.Where("code = ?", seed.Code).First(&dt).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			dt = models.DictType{Code: seed.Code, Name: seed.Name, Description: seed.Description, Status: 1}
+			if err := DB.Create(&dt).Error; err != nil {
+				log.Printf("默认字典 %s 创建失败: %v", seed.Code, err)
+				continue
+			}
+		} else if err != nil {
+			log.Printf("默认字典 %s 查询失败: %v", seed.Code, err)
+			continue
+		}
+
+		for _, item := range seed.Items {
+			var count int64
+			DB.Model(&models.DictItem{}).Where("dict_type_id = ? AND value = ?", dt.ID, item.Value).Count(&count)
+			if count > 0 {
+				continue
+			}
+			if err := DB.Create(&models.DictItem{
+				DictTypeID: dt.ID, Label: item.Label, Value: item.Value, Sort: item.Sort, Status: 1,
+			}).Error; err != nil {
+				log.Printf("默认字典项 %s/%s 创建失败: %v", seed.Code, item.Value, err)
+			}
+		}
+	}
 }
 
 // roleSeed 内置业务角色与初始权限码。

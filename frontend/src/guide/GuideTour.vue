@@ -170,9 +170,13 @@ function tryAutoStart() {
   const userId = app.userInfo?.id
   if (!userId || route.path === '/login') return
   const seen = readSeen(userId, GUIDE_VERSION)
-  const flow = GUIDE_FLOWS.find(
-    (f) => f.auto && canAccess(app, f.permission) && !seen.includes(f.key)
-  )
+  // 只自动启动「首步就在当前路由」的流程，避免登录后把用户从首页拽去别的模块。
+  const flow = GUIDE_FLOWS.find((f) => {
+    if (!f.auto || !canAccess(app, f.permission) || seen.includes(f.key)) return false
+    const firstRoute = f.steps?.[0]?.route
+    if (!firstRoute) return false
+    return route.path === firstRoute || route.path.startsWith(`${firstRoute}/`)
+  })
   if (!flow) return
   autoTried = true
   // 留一帧给页面首屏数据与布局，减少「等目标」的轮询时间

@@ -118,4 +118,6 @@ make gen name=<模块名> group=<分组 path>     # 生成新模块骨架（注�
 | 移动端 | `mobile/src/views/production/{Pool,PoolIn,PoolOut,Report}.vue` |
 | 验收脚本 | `backend/scripts/{uat-i2,smoke-i2}.sh` |
 | 验收证据 | `docs/验收记录-I-2.md`、`docs/验收截图-i2-pool-production/` |
+| 默认角色 / 字典 / 演示成员 | `backend/database/database.go`、`backend/database/seed_demo.go` |
+| 页面内操作引导 | `frontend/src/guide/flows.js`、`frontend/src/guide/GuideTour.vue`、`docs/操作指引.md` |
 

@@ -1,13 +1,13 @@
 <template>
   <div>
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="qc-filters">
         <el-select v-model="status" placeholder="全部状态" clearable style="width: 120px"><el-option v-for="s in ['待检','检验中','合格','不合格','让步接收']" :key="s" :label="s" :value="s" /></el-select>
         <el-select v-model="type" placeholder="检验类型" clearable style="width: 130px"><el-option v-for="t in ['原料辅料','过程检验']" :key="t" :label="t" :value="t" /></el-select>
         <el-input v-model="keyword" placeholder="单号/来源/批次" clearable style="width: 180px" @keyup.enter="load" />
         <el-button type="primary" @click="load">查询</el-button>
       </div>
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="qc-table">
         <el-table-column prop="serial_no" label="检验单号" width="160" />
         <el-table-column prop="type" label="类型" width="100" />
         <el-table-column prop="source_no" label="来源单据" width="150" />

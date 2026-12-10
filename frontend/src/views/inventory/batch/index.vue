@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="batch-filters">
         <el-input v-model="query.keyword" placeholder="批次号 / 来源单号" clearable style="width: 200px" @keyup.enter="search" />
         <el-select v-model="query.material_id" placeholder="全部物料" clearable filterable style="width: 180px">
           <el-option v-for="m in materials" :key="m.id" :label="m.name" :value="m.id" />
@@ -27,7 +27,7 @@
         <el-button v-permission="'inventory:export'" @click="handleExport">导出</el-button>
       </div>
 
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="batch-table">
         <el-table-column prop="batch_no" label="批次号" width="150" />
         <el-table-column prop="material_name" label="物料" min-width="150" show-overflow-tooltip />
         <el-table-column prop="warehouse_name" label="仓库" width="110" />

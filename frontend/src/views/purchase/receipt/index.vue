@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="receipt-filters">
         <el-input v-model="query.keyword" placeholder="单号 / 供应商 / 磅点" clearable style="width: 200px" @keyup.enter="search" />
         <el-select v-model="query.supplier_id" placeholder="全部供应商" clearable filterable style="width: 170px">
           <el-option v-for="s in suppliers" :key="s.id" :label="s.name" :value="s.id" />
@@ -26,10 +26,10 @@
         <el-button type="primary" @click="search">查询</el-button>
         <el-button @click="resetAll">重置</el-button>
         <div class="spacer" />
-        <el-button v-permission="'purchase_receipts:export'" @click="handleExport">进货查验导出</el-button>
+        <el-button v-permission="'purchase_receipts:export'" data-tour="receipt-export" @click="handleExport">进货查验导出</el-button>
       </div>
 
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="receipt-table">
         <el-table-column prop="serial_no" label="收购单号" width="160" />
         <el-table-column label="收购时间" width="150">
           <template #default="{ row }">{{ formatTime(row.purchased_at) }}</template>

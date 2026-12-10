@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-row :gutter="12" class="board">
+    <el-row :gutter="12" class="board" data-tour="pool-cards">
       <el-col v-for="p in board" :key="p.id" :xs="12" :sm="8" :md="6" :lg="4">
         <el-card shadow="hover" :class="['pool-card', p.abnormal_open > 0 ? 'danger' : '']">
           <div class="code">{{ p.code }} <el-tag size="small" :type="p.batch_no ? 'success' : 'info'">{{ p.batch_no ? '在用' : '空闲' }}</el-tag></div>
@@ -18,7 +18,7 @@
     </el-row>
 
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="pool-actions">
         <el-select v-model="alert" placeholder="全部预警" clearable style="width: 140px" @change="loadBoard">
           <el-option label="逾期未翻池" value="overdue_turn" />
           <el-option label="盐度低于18" value="low_salt" />
@@ -34,7 +34,7 @@
         <el-button @click="exportBoard">导出看板</el-button>
         <el-button v-permission="'pools:edit'" type="primary" @click="openCreate()">鲜果入池</el-button>
       </div>
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="pool-table">
         <el-table-column prop="serial_no" label="在池批次" width="150" />
         <el-table-column prop="pool_code" label="池位" width="90" />
         <el-table-column prop="status" label="状态" width="90" />
