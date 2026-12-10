@@ -37,6 +37,6 @@ a {
   --el-color-primary-dark-2: #30624f;
   --brand-from: #3c7b63;
   --brand-to: #2a5645;
-  --brand-scrim-from: rgba(60, 123, 99, 0.72);
-  --brand-scrim-to: rgba(42, 86, 69, 0.85);
+  --brand-scrim-from: rgba(60, 123, 99, 0.55);
+  --brand-scrim-to: rgba(42, 86, 69, 0.70);
 }

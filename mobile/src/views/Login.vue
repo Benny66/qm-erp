@@ -178,8 +178,8 @@ onMounted(() => {
   /* scrim 色由 deriveThemeVars 预派生后整体注入，此处只负责取用（rgba 不接受变量分量） */
   background: linear-gradient(
     135deg,
-    var(--brand-scrim-from, rgba(25, 137, 250, 0.7)) 0%,
-    var(--brand-scrim-to, rgba(13, 59, 140, 0.85)) 100%
+    var(--brand-scrim-from, rgba(60, 123, 99, 0.55)) 0%,
+    var(--brand-scrim-to, rgba(42, 86, 69, 0.70)) 100%
   );
 }
 

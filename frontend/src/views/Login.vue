@@ -227,8 +227,8 @@ onMounted(() => {
      整体注入（--brand-scrim-from / --brand-scrim-to），此处只负责取用。 */
   background: linear-gradient(
     135deg,
-    var(--brand-scrim-from, rgba(31, 111, 235, 0.72)) 0%,
-    var(--brand-scrim-to, rgba(13, 59, 140, 0.85)) 100%
+    var(--brand-scrim-from, rgba(60, 123, 99, 0.55)) 0%,
+    var(--brand-scrim-to, rgba(42, 86, 69, 0.70)) 100%
   );
 }
 

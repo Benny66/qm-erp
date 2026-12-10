@@ -10,7 +10,8 @@ import {
 // BRAND_CACHE_VERSION 缓存结构版本。deriveThemeVars 的输出结构或算法变化时 +1，
 // 让老缓存整体失效——design D5 只覆盖了「换 logo 自动失效」，管不到基座升级后
 // 旧缓存把旧算法算出的色值钉死在本地。
-const BRAND_CACHE_VERSION = 'v1'
+// v3：登录背景遮罩透明度调整为 0.55 / 0.70。
+const BRAND_CACHE_VERSION = 'v3'
 
 // brandCacheKey 把 logo URL 编进缓存 key：换 logo 文件名即自动失效重算（design D5）。
 function brandCacheKey(logoUrl) {

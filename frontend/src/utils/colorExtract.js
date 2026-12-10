@@ -28,9 +28,9 @@ const LIGHTNESS_MAX = 0.9
 // 亮色主色的明度钳制（design D4）：L > 0.6 时钳到 0.5，避免 light-9 几乎不可见
 const LIGHTNESS_CLAMP_THRESHOLD = 0.6
 const LIGHTNESS_CLAMP_TARGET = 0.5
-// 登录页品牌区遮罩透明度：沿用现有视觉的 0.72 / 0.85
-const SCRIM_ALPHA_FROM = 0.72
-const SCRIM_ALPHA_TO = 0.85
+// 登录页品牌区遮罩透明度：图片背景需要保留层次，0.55 / 0.70 能压住白字又不糊掉画面
+const SCRIM_ALPHA_FROM = 0.55
+const SCRIM_ALPHA_TO = 0.70
 
 // Element Plus 变体权重：light-N = 与白色混合 N/10，dark-2 = 与黑色混合 0.2。
 // 与 EP 的 SCSS 派生口径一致（D3），保证 hover / active 态不出现色偏。
@@ -158,7 +158,7 @@ export function mixHex(color, target, weight) {
 // rgba() 不接受 CSS 变量作为色值分量，故 scrim 色必须预派生后整体注入（task 5.2）。
 function rgbaOf(hex, alpha) {
   const c = hexToRgb(hex)
-  if (!c) return `rgba(31, 111, 235, ${alpha})`
+  if (!c) return `rgba(60, 123, 99, ${alpha})`
   return `rgba(${c.r}, ${c.g}, ${c.b}, ${alpha})`
 }
 
