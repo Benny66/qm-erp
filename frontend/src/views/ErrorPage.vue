@@ -1,15 +1,21 @@
 <template>
   <div class="error-page">
-    <div class="error-code">{{ code }}</div>
-    <div class="error-title">{{ title }}</div>
-    <div class="error-desc">{{ desc }}</div>
-    <el-button type="primary" @click="goHome">返回首页</el-button>
+    <EmptyState
+      :illustration="isForbidden ? 'error-403' : 'error-404'"
+      :eyebrow="String(code)"
+      :title="title"
+      :description="desc"
+      action-text="返回首页"
+      size="lg"
+      @action="goHome"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import EmptyState from '@/components/EmptyState.vue'
 
 const router = useRouter()
 
@@ -31,23 +37,7 @@ function goHome() {
 .error-page {
   height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-}
-.error-code {
-  font-size: 72px;
-  font-weight: bold;
-  color: #909399;
-  line-height: 1;
-}
-.error-title {
-  font-size: 20px;
-  color: #303133;
-}
-.error-desc {
-  color: #909399;
-  margin-bottom: 12px;
 }
 </style>

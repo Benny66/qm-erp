@@ -9,6 +9,8 @@
       class="warn"
     />
 
+    <ProcessFlow />
+
     <el-row :gutter="16" class="stat-row" data-tour="dash-kpis">
       <el-col :xs="12" :sm="12" :md="6">
         <el-card shadow="never" class="stat-card">
@@ -104,6 +106,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { getCockpit } from '@/api'
+import ProcessFlow from '@/components/ProcessFlow.vue'
 
 const loading = ref(false)
 const data = ref({ inventory: [], warnings: [] })

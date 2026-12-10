@@ -8,6 +8,14 @@
         <el-button type="primary" @click="load">查询</el-button>
       </div>
       <el-table :data="list" v-loading="loading" border data-tour="qc-table">
+        <template #empty>
+          <EmptyState
+            illustration="inspection"
+            size="sm"
+            title="暂无检验单"
+            description="收购验收或生产报工后，系统会自动生成待检任务"
+          />
+        </template>
         <el-table-column prop="serial_no" label="检验单号" width="160" />
         <el-table-column prop="type" label="类型" width="100" />
         <el-table-column prop="source_no" label="来源单据" width="150" />
@@ -47,6 +55,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getInspectionList, getInspection, saveInspection, completeInspection, approveInspection } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 const list = ref([]); const loading = ref(false); const status = ref(''); const type = ref(''); const keyword = ref(''); const page = ref(1); const size = ref(20); const total = ref(0)
 const visible = ref(false); const detail = ref(null)
 const editable = computed(() => detail.value && ['待检','检验中'].includes(detail.value.inspection.status))

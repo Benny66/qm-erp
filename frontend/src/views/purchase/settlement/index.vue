@@ -23,6 +23,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border data-tour="settlement-table">
+        <template #empty>
+          <EmptyState
+            illustration="settlement"
+            size="sm"
+            title="暂无待结算单据"
+            description="收购单完成验收后，会自动进入结算流程"
+          />
+        </template>
         <el-table-column prop="serial_no" label="结算单号" width="160" />
         <el-table-column label="结算日期" width="120">
           <template #default="{ row }">{{ String(row.created_at || '').slice(0, 10) }}</template>
@@ -246,6 +254,7 @@ import {
   getSettlementList, getSettlement, createSettlement, auditSettlement, addSettlementPayment,
   getSupplierOptions, getReceiptList, getAttachments, uploadAttachment, downloadAttachment,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const statuses = ['未结算', '部分结算', '已结算']
 const suppliers = ref([])

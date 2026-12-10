@@ -35,6 +35,16 @@
         <el-button v-permission="'pools:edit'" type="primary" @click="openCreate()">鲜果入池</el-button>
       </div>
       <el-table :data="list" v-loading="loading" border data-tour="pool-table">
+        <template #empty>
+          <EmptyState
+            illustration="pool"
+            size="sm"
+            title="暂无在池批次"
+            description="鲜果入池后，池位占用和腌制天数会在这里更新"
+            action-text="鲜果入池"
+            @action="openCreate()"
+          />
+        </template>
         <el-table-column prop="serial_no" label="在池批次" width="150" />
         <el-table-column prop="pool_code" label="池位" width="90" />
         <el-table-column prop="status" label="状态" width="90" />
@@ -81,6 +91,7 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getPoolBoard, getPoolBatchList, createPoolBatch, getPoolOptions, getInventoryBatchList } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const board = ref([])
 const list = ref([])

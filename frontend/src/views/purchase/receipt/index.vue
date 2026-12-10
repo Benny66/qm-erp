@@ -30,6 +30,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border data-tour="receipt-table">
+        <template #empty>
+          <EmptyState
+            illustration="purchase"
+            size="sm"
+            title="没有匹配的收购单"
+            description="调整筛选条件，或在移动端完成开单后查看"
+          />
+        </template>
         <el-table-column prop="serial_no" label="收购单号" width="160" />
         <el-table-column label="收购时间" width="150">
           <template #default="{ row }">{{ formatTime(row.purchased_at) }}</template>
@@ -228,6 +236,7 @@ import {
   getReceiptList, getReceipt, inspectReceipt, voidReceipt, exportInspection, approveLargeWeight,
   getSupplierOptions, getWarehouseOptions,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const statuses = ['已过磅', '待检', '已入库', '已拒收', '已结算', '已作废']
 const conclusions = ['待检', '合格', '降级', '拒收']

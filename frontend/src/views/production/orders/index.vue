@@ -9,6 +9,14 @@
         <el-button v-permission="'production_orders:create'" type="primary" @click="visible = true">新建工单</el-button>
       </div>
       <el-table :data="list" v-loading="loading" border data-tour="order-table">
+        <template #empty>
+          <EmptyState
+            illustration="workorder"
+            size="sm"
+            title="暂无生产工单"
+            description="从配方生成工单后，领料、报工和入库进度会在这里汇总"
+          />
+        </template>
         <el-table-column prop="serial_no" label="工单号" width="150" />
         <el-table-column prop="status" label="状态" width="110" />
         <el-table-column prop="plan_qty" label="计划量" width="100" />
@@ -103,6 +111,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import LookupSelect from '@/components/LookupSelect.vue'
 import { getWorkOrderList, createWorkOrder, changeWorkOrderStatus, issueWorkOrder, getWorkOrder, reportWorkOrder, workOrderInbound, getRequirementPreview, getWarehouseOptions, getMaterialOptions, getRecipeList } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 const statuses = ['草稿','已下达','领料中','加工中','已完工待检','已入库','已关闭']
 const list = ref([]); const loading = ref(false); const keyword = ref(''); const status = ref('')
 const page = ref(1); const size = ref(20); const total = ref(0); const visible = ref(false)

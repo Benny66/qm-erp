@@ -28,6 +28,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border data-tour="batch-table">
+        <template #empty>
+          <EmptyState
+            illustration="inventory"
+            size="sm"
+            title="暂无库存批次"
+            description="完成入库后，批次、库位和效期会汇总到这里"
+          />
+        </template>
         <el-table-column prop="batch_no" label="批次号" width="150" />
         <el-table-column prop="material_name" label="物料" min-width="150" show-overflow-tooltip />
         <el-table-column prop="warehouse_name" label="仓库" width="110" />
@@ -135,6 +143,7 @@ import {
   getInventoryBatchList, getInventoryBatch, freezeInventoryBatch, exportInventoryBatches,
   getMaterialOptions, getWarehouseOptions, getBatchQcRecords,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const qcStatuses = ['待检', '合格', '不合格', '让步接收']
 const stockStatuses = ['正常', '冻结', '待处理', '已报废']
