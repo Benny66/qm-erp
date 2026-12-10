@@ -59,7 +59,7 @@ defineProps({
   display: block;
   width: 25px;
   height: 25px;
-  margin: 0 auto;
+  margin: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;

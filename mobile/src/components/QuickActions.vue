@@ -42,10 +42,11 @@ defineEmits(['action'])
   cursor: pointer;
 }
 .action-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 48px;
   height: 48px;
-  line-height: 48px;
-  text-align: center;
   border-radius: 14px;
   font-size: 22px;
   color: var(--brand-from, #3c7b63);
