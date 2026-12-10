@@ -36,6 +36,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border>
+        <template #empty>
+          <EmptyState
+            illustration="master"
+            size="sm"
+            title="暂无池位档案"
+            description="新增池位后，鲜果入池可以直接选择池号"
+          />
+        </template>
         <el-table-column prop="code" label="池号" width="120" />
         <el-table-column prop="zone" label="池区" width="70" />
         <el-table-column prop="location_code" label="库位" width="70" />
@@ -110,6 +118,7 @@ import { ElMessage } from 'element-plus'
 import { usePagedList } from '@/composables/usePagedList'
 import { saveResponseFile, toUploadFormData } from '@/utils/file'
 import { getPoolList, createPool, updatePool, getPoolStats, getPoolTemplate, importPools } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const statuses = ['空闲', '已占用', '异常', '待清洗', '清洗中', '维修', '停用']
 const workshops = ['盐渍一车间', '盐渍二车间', '凉果车间', '果酒车间']

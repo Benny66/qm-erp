@@ -13,6 +13,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border>
+        <template #empty>
+          <EmptyState
+            illustration="master"
+            size="sm"
+            title="暂无价格表"
+            description="新增价格表后，收购开单会按生效日期取价"
+          />
+        </template>
         <el-table-column prop="code" label="价格表号" width="120" />
         <el-table-column label="生效日期" width="120">
           <template #default="{ row }">{{ formatDate(row.effective_date) }}</template>
@@ -122,6 +130,7 @@ import {
   getPriceList, getPrice, createPrice, updatePrice, deletePrice,
   submitPrice, approvePrice, voidPrice, quotePrice,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const statuses = ['草稿', '待审核', '已生效', '已失效']
 const grades = ['特级', '一级', '二级', '统果']

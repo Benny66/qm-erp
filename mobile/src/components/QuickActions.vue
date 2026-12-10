@@ -5,7 +5,7 @@
   <div class="quick-actions">
     <div v-for="item in actions" :key="item.key" class="action-item" @click="$emit('action', item)">
       <div class="action-icon" :class="{ primary: item.primary }">
-        <van-icon :name="item.icon || 'plus'" />
+        <ActionIcon :name="item.key" :fallback="item.icon" />
       </div>
       <div class="action-title">{{ item.title }}</div>
     </div>
@@ -15,6 +15,7 @@
 
 <script setup>
 // 只负责排版与点击上抛，跳转交给页面（那里能统一处理权限兜底、返回刷新等）。
+import ActionIcon from './ActionIcon.vue'
 defineProps({
   actions: { type: Array, default: () => [] },
 })

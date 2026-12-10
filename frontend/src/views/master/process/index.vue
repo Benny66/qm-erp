@@ -16,6 +16,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border>
+        <template #empty>
+          <EmptyState
+            illustration="master"
+            size="sm"
+            title="暂无工艺模板"
+            description="新增模板后，生产工单会按工序生成"
+          />
+        </template>
         <el-table-column prop="code" label="模板编码" width="110" />
         <el-table-column prop="name" label="模板名称" min-width="180" show-overflow-tooltip />
         <el-table-column prop="line" label="产线" width="130" />
@@ -150,6 +158,7 @@ import {
   getProcessList, getProcessTemplate, createProcessTemplate, updateProcessTemplate,
   newProcessVersion, publishProcessTemplate, disableProcessTemplate, deleteProcessTemplate,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const lines = ['盐渍梅坯线', '凉果蜜饯线', '果酒线']
 const statuses = ['草稿', '已生效', '已停用']

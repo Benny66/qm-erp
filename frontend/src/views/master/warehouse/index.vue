@@ -13,6 +13,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border>
+        <template #empty>
+          <EmptyState
+            illustration="master"
+            size="sm"
+            title="暂无仓库档案"
+            description="新增仓库后，入库和库存查询会按仓汇总"
+          />
+        </template>
         <el-table-column prop="code" label="编码" width="100" />
         <el-table-column prop="name" label="仓库名称" min-width="160" />
         <el-table-column prop="type" label="类型" width="150" />
@@ -103,6 +111,7 @@ import {
   getWarehouseList, createWarehouse, updateWarehouse, deleteWarehouse,
   getWarehouseLocations, createWarehouseLocation, deleteWarehouseLocation,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const types = ['原料库', '辅料包材库', '梅坯库', '成品库', '待检区', '不合格品隔离区', '晒场']
 

@@ -1,6 +1,6 @@
 <template>
   <div class="empty-state" :class="`empty-state--${size}`">
-    <img v-if="src" :src="src" class="empty-art" alt="" loading="lazy" />
+    <img v-if="src" :src="src" class="empty-art" alt="" />
     <div v-if="eyebrow" class="empty-eyebrow">{{ eyebrow }}</div>
     <div v-if="title" class="empty-title">{{ title }}</div>
     <div v-if="description" class="empty-desc">{{ description }}</div>
@@ -25,6 +25,8 @@ import emptyPool from '@/assets/illustrations/empty-pool.svg'
 import emptyWorkorder from '@/assets/illustrations/empty-workorder.svg'
 import emptyInspection from '@/assets/illustrations/empty-inspection.svg'
 import emptyInventory from '@/assets/illustrations/empty-inventory.svg'
+import emptyReport from '@/assets/illustrations/empty-report.svg'
+import emptyMaster from '@/assets/illustrations/empty-master.svg'
 import error403 from '@/assets/illustrations/error-403.svg'
 import error404 from '@/assets/illustrations/error-404.svg'
 
@@ -51,6 +53,8 @@ const illustrations = {
   workorder: emptyWorkorder,
   inspection: emptyInspection,
   inventory: emptyInventory,
+  report: emptyReport,
+  master: emptyMaster,
   'error-403': error403,
   'error-404': error404,
 }

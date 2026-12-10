@@ -31,6 +31,15 @@
       <el-tabs v-model="tab">
         <el-tab-pane label="按磅点" name="point">
           <el-table :data="report.by_point" border size="small">
+            <template #empty>
+              <EmptyState
+                illustration="report"
+                size="sm"
+                title="当前区间没有收购数据"
+                description="换个日期区间，或确认磅点是否已开单"
+              />
+            </template>
+
             <el-table-column prop="key" label="磅点" min-width="150" />
             <el-table-column prop="count" label="单数" width="100" align="right" />
             <el-table-column prop="net_weight" label="净重(kg)" width="140" align="right" />
@@ -39,6 +48,15 @@
         </el-tab-pane>
         <el-tab-pane label="按品种" name="variety">
           <el-table :data="report.by_variety" border size="small">
+            <template #empty>
+              <EmptyState
+                illustration="report"
+                size="sm"
+                title="当前区间没有收购数据"
+                description="换个日期区间，或确认磅点是否已开单"
+              />
+            </template>
+
             <el-table-column prop="key" label="品种" min-width="150" />
             <el-table-column prop="count" label="单数" width="100" align="right" />
             <el-table-column prop="net_weight" label="净重(kg)" width="140" align="right" />
@@ -47,6 +65,15 @@
         </el-tab-pane>
         <el-tab-pane label="按等级" name="grade">
           <el-table :data="report.by_grade" border size="small">
+            <template #empty>
+              <EmptyState
+                illustration="report"
+                size="sm"
+                title="当前区间没有收购数据"
+                description="换个日期区间，或确认磅点是否已开单"
+              />
+            </template>
+
             <el-table-column prop="key" label="等级" min-width="150" />
             <el-table-column prop="count" label="单数" width="100" align="right" />
             <el-table-column prop="net_weight" label="净重(kg)" width="140" align="right" />
@@ -63,6 +90,7 @@ import { reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { saveResponseFile } from '@/utils/file'
 import { getPurchaseDaily, exportInspection } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const range = ref([])
 const tab = ref('point')

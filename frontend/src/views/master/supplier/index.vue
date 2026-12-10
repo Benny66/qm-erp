@@ -26,6 +26,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border>
+        <template #empty>
+          <EmptyState
+            illustration="master"
+            size="sm"
+            title="暂无供应商档案"
+            description="新增供应商后，收购开单和结算可以直接选择"
+          />
+        </template>
         <el-table-column prop="code" label="编码" width="110" />
         <el-table-column prop="name" label="名称" min-width="160" show-overflow-tooltip />
         <el-table-column prop="type" label="类型" width="110" />
@@ -239,6 +247,7 @@ import {
   getSupplierTemplate, importSuppliers, getSupplierEvaluations, createSupplierEvaluation,
   getAttachments, uploadAttachment, downloadAttachment,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const types = ['农户', '合作社', '中间商', '企业供应商']
 const assessments = ['合格', '观察', '暂停', '黑名单']

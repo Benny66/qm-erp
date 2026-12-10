@@ -13,6 +13,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border>
+        <template #empty>
+          <EmptyState
+            illustration="master"
+            size="sm"
+            title="暂无客户档案"
+            description="新增客户后，销售和发货单据可以选择"
+          />
+        </template>
         <el-table-column prop="code" label="编码" width="110" />
         <el-table-column prop="name" label="客户名称" min-width="180" show-overflow-tooltip />
         <el-table-column prop="type" label="类型" width="120" />
@@ -102,6 +110,7 @@ import { reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { usePagedList } from '@/composables/usePagedList'
 import { getCustomerList, createCustomer, updateCustomer, deleteCustomer } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const types = ['内销经销商', '商超', '电商', '出口贸易商', '直营']
 

@@ -34,6 +34,14 @@
       </div>
 
       <el-table :data="list" v-loading="loading" border>
+        <template #empty>
+          <EmptyState
+            illustration="master"
+            size="sm"
+            title="暂无物料档案"
+            description="新增物料后，配方和库存会引用这里的编码"
+          />
+        </template>
         <el-table-column prop="code" label="物料编码" width="130" />
         <el-table-column prop="name" label="物料名称" min-width="170" show-overflow-tooltip />
         <el-table-column prop="category" label="大类" width="100" />
@@ -176,6 +184,7 @@ import {
   getMaterialList, createMaterial, updateMaterial, deleteMaterial, setMaterialStatus,
   getMaterialTemplate, exportMaterials, importMaterials,
 } from '@/api'
+import EmptyState from '@/components/EmptyState.vue'
 
 const categories = ['鲜果', '梅坯', '在制品', '成品', '辅料', '食品添加剂', '包材', '副产品', '其他']
 
