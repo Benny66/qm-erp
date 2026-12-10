@@ -8,13 +8,7 @@
       <div class="guide-hole" :style="holeStyle" />
 
       <!-- 手指：指尖朝向目标，按 placement 旋转 -->
-      <div class="guide-finger" :style="fingerStyle">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
-          <path
-            d="M9.2 2.4a1.6 1.6 0 0 1 3.2 0v8.4h.6V8.6a1.5 1.5 0 0 1 3 0v2.6h.6V9.9a1.5 1.5 0 0 1 3 0v7.4c0 3.1-2.3 5.3-5.4 5.3h-1.5c-1.8 0-3.2-.9-4.2-2.4l-3.4-5.1a1.6 1.6 0 0 1 2.6-1.9l1.5 1.7V2.4Z"
-          />
-        </svg>
-      </div>
+      <div class="guide-finger" :style="fingerStyle" aria-hidden="true">👆</div>
 
       <!-- 气泡 -->
       <div ref="bubbleRef" class="guide-bubble" :style="bubbleStyle" @click.stop>
@@ -115,17 +109,21 @@ async function layout() {
   let fx = cx
   let fy = cy
   let deg = 0
+  // 目标较宽时把手指挪到右侧 78%，避免和气泡箭头叠成一个「尾巴」。
+  const fingerX = rect.width > 240 ? rect.left + rect.width * 0.78 : cx
   if (side === 'top') {
-    fy = rect.top - 8
+    fx = fingerX
+    fy = rect.top - 10
     deg = 180
   } else if (side === 'bottom') {
-    fy = rect.top + rect.height + 8
+    fx = fingerX
+    fy = rect.top + rect.height + 10
     deg = 0
   } else if (side === 'left') {
-    fx = rect.left - 8
+    fx = rect.left - 10
     deg = 90
   } else {
-    fx = rect.left + rect.width + 8
+    fx = rect.left + rect.width + 10
     deg = -90
   }
 
@@ -239,10 +237,13 @@ onBeforeUnmount(() => {
 
 .guide-finger {
   position: absolute;
-  color: var(--el-color-primary, #409eff);
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  z-index: 2;
+  font-size: 34px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
   pointer-events: none;
   transition: left 0.18s ease, top 0.18s ease;
+  user-select: none;
 }
 
 .guide-bubble {
