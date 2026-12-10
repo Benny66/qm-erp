@@ -46,6 +46,7 @@ export const useAppStore = defineStore('app', {
     footer: localStorage.getItem('footer') || '',
     loginBg: localStorage.getItem('loginBg') || '',
     loginBgMobile: localStorage.getItem('loginBgMobile') || '',
+    demoMode: localStorage.getItem('demoMode') === '1',
     // logo 加载失败标记（如 config 配了但文件不存在）。不持久化：补上文件后刷新即恢复。
     logoFailed: false,
   }),
@@ -143,13 +144,15 @@ export const useAppStore = defineStore('app', {
       try {
         const res = await getSystemInfo()
         if (res.code === 200 && res.data) {
-          const { name, subtitle, logo, favicon, footer, login_bg, login_bg_mobile } = res.data
+          const { name, subtitle, logo, favicon, footer, login_bg, login_bg_mobile, demo_mode } = res.data
           this.setSystemName(name || 'Base Admin')
           this.setSubtitle(subtitle || '')
           this.setLogo(logo || '')
           this.setFooter(footer || '')
           this.setLoginBg(login_bg || '')
           this.setLoginBgMobile(login_bg_mobile || '')
+          this.demoMode = !!demo_mode
+          localStorage.setItem('demoMode', demo_mode ? '1' : '0')
           // 品牌色派生必须在拿到 logo 之后：无 logo / 提取失败都回退默认蓝色
           this.applyBrandTheme(logo || '')
           // 运行时覆盖浏览器标签页标题（index.html 的 title 是中性占位）

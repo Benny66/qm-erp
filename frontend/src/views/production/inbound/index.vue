@@ -1,14 +1,14 @@
 <template>
   <div>
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="inbound-filters">
         <el-select v-model="type" placeholder="全部类型" clearable style="width: 130px"><el-option label="梅坯" value="梅坯" /><el-option label="辅料包材" value="辅料包材" /></el-select>
         <el-select v-model="status" placeholder="全部状态" clearable style="width: 120px"><el-option label="草稿" value="草稿" /><el-option label="已入库" value="已入库" /></el-select>
         <el-button type="primary" @click="load">查询</el-button>
         <div class="spacer" />
-        <el-button v-permission="'inbound_orders:create'" type="primary" @click="visible = true">新建入库单</el-button>
+        <el-button v-permission="'inbound_orders:create'" data-tour="inbound-create" type="primary" @click="visible = true">新建入库单</el-button>
       </div>
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="inbound-table">
         <el-table-column prop="serial_no" label="入库单号" width="160" />
         <el-table-column prop="type" label="类型" width="100" />
         <el-table-column prop="status" label="状态" width="90" />

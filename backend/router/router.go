@@ -29,6 +29,8 @@ func SetupRouter(r *gin.Engine) {
 	protected := api.Group("")
 	protected.Use(middleware.JWTAuth())
 	protected.Use(middleware.OperationLogger())
+	// 演示模式写保护：所有 DELETE、管理员密码修改统一在这里拦截。
+	protected.Use(middleware.DemoGuard())
 
 	// 用户相关（当前用户自身信息，无需权限码，JWT 即可）
 	protected.GET("/auth/info", controllers.GetUserInfo)
@@ -37,6 +39,10 @@ func SetupRouter(r *gin.Engine) {
 	// 工作台（登录即可看的系统概览，见 mobile/CLAUDE.md 第 1 节）
 	protected.GET("/dashboard/summary", controllers.GetDashboardSummary)
 	protected.GET("/dashboard/cockpit", middleware.PermissionRequired("reports:view"), controllers.GetDashboardCockpit)
+
+	// 演示配置：运行时开关，仅超级管理员可见/可改
+	protected.GET("/system/demo", middleware.PermissionRequired("demo_config:view"), controllers.GetDemoConfig)
+	protected.PUT("/system/demo", middleware.PermissionRequired("demo_config:edit"), controllers.UpdateDemoConfig)
 
 	// ==================== 系统管理（按权限码 RBAC 接线）====================
 	// 用户管理

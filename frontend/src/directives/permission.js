@@ -13,7 +13,12 @@ export default {
     const value = binding.value
     const codes = Array.isArray(value) ? value : [value]
     const allowed = codes.some((code) => appStore.hasPermission(code))
-    if (!allowed && el.parentNode) {
+    // 演示模式：所有删除类按钮下线。后端 DemoGuard 已兜底拦截 DELETE，
+    // 这里移除按钮是为了不让用户点了才看到失败。
+    const deleteAction =
+      el.dataset.demoDelete === 'true' ||
+      codes.some((code) => typeof code === 'string' && code.endsWith(':delete'))
+    if ((!allowed || (appStore.demoMode && deleteAction)) && el.parentNode) {
       el.parentNode.removeChild(el)
     }
   },

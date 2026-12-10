@@ -124,6 +124,19 @@ func assertDepartmentAssignable(deptID uint) error {
 	return nil
 }
 
+// IsAdministrator 判断用户是否为超级管理员（默认 admin 或 is_admin=true）。
+// 演示模式据此拦截管理员密码修改；用用户名兜底，避免老库 is_admin 字段未及时回填。
+func IsAdministrator(id uint) bool {
+	if id == 0 {
+		return false
+	}
+	var user models.User
+	if err := database.DB.Select("id", "username", "is_admin").First(&user, id).Error; err != nil {
+		return false
+	}
+	return user.IsAdmin || user.Username == "admin"
+}
+
 // DeleteUser 删除用户
 func DeleteUser(id uint) error {
 	var user models.User
@@ -143,6 +156,9 @@ func ResetPassword(id uint, newPassword string) error {
 	var user models.User
 	if err := database.DB.First(&user, id).Error; err != nil {
 		return errors.New("用户不存在")
+	}
+	if IsDemoMode() && IsAdministrator(id) {
+		return errors.New("演示模式已开启：不能修改管理员密码")
 	}
 
 	hash, err := utils.HashPassword(newPassword)

@@ -47,7 +47,7 @@
         <el-table-column label="操作" width="150" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'batch_mappings:create'" size="small" @click="openEdit(row)">编辑</el-button>
-            <el-button v-permission="'batch_mappings:create'" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
+            <el-button v-permission="'batch_mappings:create'" data-demo-delete="true" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

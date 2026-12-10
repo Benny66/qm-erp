@@ -71,6 +71,8 @@ export const getLoginLogList = (params) => request.get('/logs/login', { params }
 
 // ==================== 系统信息 ====================
 export const getSystemInfo = () => request.get('/system/info')
+export const getDemoConfig = () => request.get('/system/demo')
+export const setDemoConfig = (data) => request.put('/system/demo', data)
 
 // ==================== 附件 ====================
 // 附件按 owner_type + owner_id 挂在业务对象上；上传/下载权限由后端按归属类型校验。

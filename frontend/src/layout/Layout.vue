@@ -22,24 +22,27 @@
         active-text-color="#ffffff"
         class="menu"
       >
-        <el-sub-menu
-          v-for="group in menus"
-          :key="group.path"
-          :index="group.path"
-        >
-          <template #title>
+        <template v-for="group in menus" :key="group.path">
+          <!-- 独立入口（仪表盘）：不再套一层二级菜单 -->
+          <el-menu-item v-if="group.standalone" :index="group.path">
             <el-icon><component :is="group.icon" /></el-icon>
-            <span>{{ group.title }}</span>
-          </template>
-          <el-menu-item
-            v-for="item in group.children"
-            :key="item.path"
-            :index="item.path"
-          >
-            <el-icon><component :is="item.icon" /></el-icon>
-            <template #title>{{ item.title }}</template>
+            <template #title>{{ group.title }}</template>
           </el-menu-item>
-        </el-sub-menu>
+          <el-sub-menu v-else :index="group.path">
+            <template #title>
+              <el-icon><component :is="group.icon" /></el-icon>
+              <span>{{ group.title }}</span>
+            </template>
+            <el-menu-item
+              v-for="item in group.children"
+              :key="item.path"
+              :index="item.path"
+            >
+              <el-icon><component :is="item.icon" /></el-icon>
+              <template #title>{{ item.title }}</template>
+            </el-menu-item>
+          </el-sub-menu>
+        </template>
       </el-menu>
       <!-- 零可见菜单时的空态兜底，避免侧边栏一片空白（见 design D9） -->
       <el-empty
@@ -72,7 +75,9 @@
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="password">修改密码</el-dropdown-item>
+                <el-dropdown-item command="password" :disabled="appStore.demoMode && appStore.isAdmin">
+                  修改密码
+                </el-dropdown-item>
                 <el-dropdown-item divided command="logout">退出登录</el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -82,6 +87,15 @@
 
       <!-- 内容区 -->
       <el-main class="main">
+        <el-alert
+          v-if="appStore.demoMode"
+          class="demo-alert"
+          type="warning"
+          :closable="false"
+          show-icon
+          title="演示模式已开启"
+          description="数据只能新增、修改、查看；删除与管理员密码修改已禁用。"
+        />
         <router-view />
         <AppFooter />
       </el-main>
@@ -132,7 +146,20 @@ const menus = computed(() => {
   const groups = (root && root.children) || []
   const result = []
   for (const group of groups) {
-    // 只渲染分组（有 children 的节点）；裸叶子由 ESLint 规则禁止挂顶层
+    // 独立菜单：仪表盘等首页/工作台型节点，直接渲染为一级菜单项。
+    if (group.meta && group.meta.standalone) {
+      if (group.meta.hidden) continue
+      const code = group.meta.permission
+      if (code && !appStore.hasPermission(code)) continue
+      result.push({
+        path: '/' + (group.path || '').replace(/^\//, ''),
+        title: group.meta.title,
+        icon: group.meta.icon,
+        standalone: true,
+      })
+      continue
+    }
+    // 其余只渲染分组（有 children 的节点）；裸叶子由 ESLint 规则禁止挂顶层
     if (!Array.isArray(group.children) || group.children.length === 0) continue
     const leaves = group.children
       .filter((item) => {
@@ -299,5 +326,8 @@ onMounted(() => {
   background-color: #f5f7fa;
   padding: 16px;
   overflow: auto;
+}
+.demo-alert {
+  margin-bottom: 12px;
 }
 </style>

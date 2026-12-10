@@ -90,7 +90,7 @@ make gen name=<模块名> group=<分组 path>     # 生成新模块骨架（注�
 |---|---|
 | 收购全链路（开单/改价/验收/作废/离线同步/结算/日报/查验导出） | `backend/services/purchase_service.go` + `controllers/purchase.go` |
 | 审批闭环（价格/质检/大额净重/结算审核、制单审核分离） | `backend/services/{price,purchase}_service.go`、`controllers/{price,purchase}.go` |
-| 老板驾驶舱聚合 | `backend/services/cockpit_service.go`、`controllers/dashboard.go`、`frontend/src/views/dashboard/index.vue` |
+| 仪表盘聚合 | `backend/services/cockpit_service.go`、`controllers/dashboard.go`、`frontend/src/views/dashboard/index.vue` |
 | 附件与供应商评估 | `backend/services/{attachment,supplier_evaluation}_service.go`、`controllers/{attachment,partner}.go` |
 | 过期批次自动冻结 | `backend/services/inventory_expiry_service.go`（启动执行 + 24h ticker） |
 | 基础资料（物料/供应商客户/仓库池罐/价格/工序/批次映射） | `backend/services/{material,partner,warehouse,price,process,batch_mapping}_service.go` |

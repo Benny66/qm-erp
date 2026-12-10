@@ -17,6 +17,7 @@ export const useAppStore = defineStore('app', {
     token: uni.getStorageSync('token') || '',
     userInfo: uni.getStorageSync('userInfo') ? JSON.parse(uni.getStorageSync('userInfo')) : null,
     permissions: uni.getStorageSync('permissions') ? JSON.parse(uni.getStorageSync('permissions')) : [],
+    demoMode: uni.getStorageSync('demoMode') === '1',
     // logo 加载失败标记（如 config 配了但后端 static 下文件不存在）。不持久化。
     logoFailed: false,
   }),
@@ -58,9 +59,11 @@ export const useAppStore = defineStore('app', {
           // miniapp 实际只使用 name（→ systemName）与 logo；favicon / login_bg 等
           // 字段对 miniapp 端「忽略不报错」（小程序无浏览器标签概念）。
           // eslint-disable-next-line no-unused-vars
-          const { name, subtitle, logo, favicon, footer, login_bg, login_bg_mobile } = res.data
+          const { name, subtitle, logo, favicon, footer, login_bg, login_bg_mobile, demo_mode } = res.data
           this.setSystemName(name || 'Base Admin')
           this.setLogo(logo || '')
+          this.demoMode = !!demo_mode
+          uni.setStorageSync('demoMode', demo_mode ? '1' : '0')
         }
       } catch (e) {
         // 静默失败，使用默认值

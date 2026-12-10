@@ -995,7 +995,7 @@ paths:
   /dashboard/cockpit:
     get:
       tags: [驾驶舱]
-      summary: 老板驾驶舱（I-1 可用指标；在池/订单标记未上线）
+      summary: 经营仪表盘（I-1 可用指标；在池/订单标记未上线）
       security: [{bearerAuth: []}]
       responses:
         '200': {description: 驾驶舱聚合数据}

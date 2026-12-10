@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"qm-erp/config"
+	"qm-erp/services"
 	"qm-erp/utils"
 
 	"github.com/gin-gonic/gin"
@@ -34,6 +35,7 @@ func GetSystemInfo(c *gin.Context) {
 		"footer":          app.Footer,
 		"login_bg":        staticURL(app.LoginBg),
 		"login_bg_mobile": staticURL(app.LoginBgMobile),
+		"demo_mode":       services.IsDemoMode(),
 	})
 }
 

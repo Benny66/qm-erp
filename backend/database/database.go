@@ -76,6 +76,7 @@ func Init() {
 		&models.DictItem{},
 		&models.OperationLog{},
 		&models.LoginLog{},
+		&models.SystemSetting{},
 		// 数据权限基座：这三张表不内嵌 BaseModel 的也要显式列出，
 		// 模型完整性护栏只校验「内嵌 BaseModel 的必须注册」，漏项不会红。
 		&models.Department{},
@@ -299,6 +300,9 @@ func initBaseData() {
 		{Name: "部门新增", Code: "departments:create", Type: "api", Status: 1},
 		{Name: "部门编辑", Code: "departments:edit", Type: "api", Status: 1},
 		{Name: "部门删除", Code: "departments:delete", Type: "api", Status: 1},
+		// 演示模式配置：只给超级管理员（普通 user 角色的 :view 批量授权会显式排除）
+		{Name: "演示配置查看", Code: "demo_config:view", Type: "api", Status: 1},
+		{Name: "演示配置修改", Code: "demo_config:edit", Type: "api", Status: 1},
 	}
 	syncPermissions(permissions)
 
@@ -320,7 +324,7 @@ func initBaseData() {
 	DB.Where("code = ?", "user").First(&userRole)
 	if userRole.ID > 0 {
 		var viewPermissions []models.Permission
-		DB.Where("code LIKE ?", "%:view").Find(&viewPermissions)
+		DB.Where("code LIKE ? AND code <> ?", "%:view", "demo_config:view").Find(&viewPermissions)
 		syncRolePermissions(userRole.ID, viewPermissions)
 	}
 

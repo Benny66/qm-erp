@@ -9,7 +9,7 @@
       class="warn"
     />
 
-    <el-row :gutter="16" class="stat-row">
+    <el-row :gutter="16" class="stat-row" data-tour="dash-kpis">
       <el-col :xs="12" :sm="12" :md="6">
         <el-card shadow="never" class="stat-card">
           <div class="stat-label">今日收购单</div>
@@ -53,7 +53,7 @@
         </el-card>
       </el-col>
       <el-col :xs="24" :md="10">
-        <el-card shadow="never">
+        <el-card shadow="never" data-tour="dash-todo">
           <template #header><span>待办</span></template>
           <div class="todo" @click="$router.push('/master/price')">
             <span>待审核价格表</span><b>{{ data.pending_price_count ?? 0 }}</b>
@@ -68,7 +68,7 @@
       </el-col>
     </el-row>
 
-    <el-card shadow="never" class="block">
+    <el-card shadow="never" class="block" data-tour="dash-inventory">
       <template #header>
         <div class="card-head">
           <span>库存概览</span>

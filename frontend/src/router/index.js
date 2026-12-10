@@ -2,15 +2,37 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Layout from '@/layout/Layout.vue'
 import { useAppStore } from '@/stores/app'
 
-// 登录后的默认落地页：按角色可见的第一个业务入口跳，不能写死 /system/user。
-// 现场角色（过磅员/仓管/品控）没有用户管理权限，写死会让正确登录直接落到 403。
-function defaultLanding() {
+// 登录后的默认落地页：仪表盘优先；没有仪表盘权限时，按侧边栏顺序取第一个有权限的叶子。
+// 不能写死 /system/user：现场角色（过磅员/仓管/品控）没有用户管理权限，会直接落到 403。
+function firstAccessiblePath() {
   const app = useAppStore()
-  if (app.hasPermission('users:view')) return '/system/user'
-  if (app.hasPermission('purchase_receipts:view')) return '/purchase/receipt'
-  if (app.hasPermission('inventory:view')) return '/inventory/batch'
-  if (app.hasPermission('materials:view')) return '/master/material'
+  const root = routes.find((r) => r.path === '/')
+  const groups = (root && root.children) || []
+
+  for (const node of groups) {
+    if (node.meta?.hidden) continue
+    // 独立菜单（仪表盘）没有 children，权限码直接挂在节点上。
+    if (node.meta?.standalone) {
+      if (!node.meta.permission || app.hasPermission(node.meta.permission)) {
+        return '/' + String(node.path || '').replace(/^\//, '')
+      }
+      continue
+    }
+    for (const leaf of node.children || []) {
+      if (leaf.meta?.hidden) continue
+      const code = leaf.meta?.permission
+      if (code && !app.hasPermission(code)) continue
+      const full = '/' + [node.path, leaf.path].filter(Boolean).join('/').replace(/\/+/g, '/')
+      return full
+    }
+  }
   return '/403'
+}
+
+function defaultLanding() {
+  // 未登录时不要先解析权限：直接交给路由守卫去登录页，避免 / 被重定向到 403。
+  if (!localStorage.getItem('token')) return '/login'
+  return firstAccessiblePath()
 }
 
 const routes = [
@@ -26,63 +48,12 @@ const routes = [
     redirect: () => defaultLanding(),
     children: [
       {
-        // 经营看板：老板驾驶舱，只聚合 I-1 已上线指标（见 menu-grouping）
+        // 仪表盘：登录默认落地页。meta.standalone 让侧边栏渲染为单入口，
+        // 不再出现「经营看板 > 老板驾驶舱」两级菜单（menu-grouping 为首页/工作台预留）。
         path: 'dashboard',
-        meta: { title: '经营看板', icon: 'DataBoard' },
-        children: [
-          {
-            path: '',
-            name: 'DashboardCockpit',
-            component: () => import('@/views/dashboard/index.vue'),
-            meta: { title: '老板驾驶舱', icon: 'Odometer', permission: 'reports:view' },
-          },
-        ],
-      },
-      {
-        // 系统管理分组：纯容器，无 component/name，仅承载子路由（见 menu-grouping D1/D2）
-        path: 'system',
-        meta: { title: '系统管理', icon: 'Setting' },
-        // 系统管理下没有「首页」叶子（path: ''），故用 redirect 兜底直达 /system 的访问
-        // 不被 404——满足 menu-grouping ESLint 规则「分组可达」要求。
-        redirect: '/system/user',
-        children: [
-          {
-            path: 'dept',
-            name: 'SystemDept',
-            component: () => import('@/views/system/dept/index.vue'),
-            meta: { title: '部门管理', icon: 'OfficeBuilding', permission: 'departments:view' },
-          },
-          {
-            path: 'user',
-            name: 'SystemUser',
-            component: () => import('@/views/system/user/index.vue'),
-            meta: { title: '用户管理', icon: 'User', permission: 'users:view' },
-          },
-          {
-            path: 'role',
-            name: 'SystemRole',
-            component: () => import('@/views/system/role/index.vue'),
-            meta: { title: '角色管理', icon: 'UserFilled', permission: 'roles:view' },
-          },
-          {
-            path: 'permission',
-            name: 'SystemPermission',
-            component: () => import('@/views/system/permission/index.vue'),
-            meta: { title: '权限管理', icon: 'Key', permission: 'permissions:view' },
-          },
-          {
-            path: 'dict',
-            name: 'SystemDict',
-            component: () => import('@/views/system/dict/index.vue'),
-            meta: { title: '字典管理', icon: 'Collection', permission: 'dict:view' },
-          },
-          {
-            path: 'log',
-            name: 'SystemLog',
-            component: () => import('@/views/system/log/index.vue'),
-            meta: { title: '操作日志', icon: 'Document', permission: 'logs:view' },
-          },
-        ],
+        name: 'Dashboard',
+        component: () => import('@/views/dashboard/index.vue'),
+        meta: { title: '仪表盘', icon: 'DataBoard', permission: 'reports:view', standalone: true },
       },
       {
         // 基础资料分组：主数据维护入口（menu-grouping：分组容器 + 叶子页面）
@@ -210,6 +181,58 @@ const routes = [
           { path: 'items', name: 'QcItem', component: () => import('@/views/quality/items/index.vue'), meta: { title: '检验项目库', icon: 'List', permission: 'qc_items:view' } },
           { path: 'schemes', name: 'QcScheme', component: () => import('@/views/quality/schemes/index.vue'), meta: { title: '检验方案', icon: 'Document', permission: 'qc_schemes:view' } },
           { path: 'nonconformities', name: 'Nonconformity', component: () => import('@/views/quality/nonconformities/index.vue'), meta: { title: '不合格处置', icon: 'Warning', permission: 'nonconformities:view' } },
+        ],
+      },
+      {
+        // 系统管理分组：纯容器，无 component/name，仅承载子路由（见 menu-grouping D1/D2）
+        path: 'system',
+        meta: { title: '系统管理', icon: 'Setting' },
+        // 系统管理下没有「首页」叶子（path: ''），故用 redirect 兜底直达 /system 的访问
+        // 不被 404——满足 menu-grouping ESLint 规则「分组可达」要求。
+        redirect: '/system/user',
+        children: [
+          {
+            path: 'dept',
+            name: 'SystemDept',
+            component: () => import('@/views/system/dept/index.vue'),
+            meta: { title: '部门管理', icon: 'OfficeBuilding', permission: 'departments:view' },
+          },
+          {
+            path: 'user',
+            name: 'SystemUser',
+            component: () => import('@/views/system/user/index.vue'),
+            meta: { title: '用户管理', icon: 'User', permission: 'users:view' },
+          },
+          {
+            path: 'role',
+            name: 'SystemRole',
+            component: () => import('@/views/system/role/index.vue'),
+            meta: { title: '角色管理', icon: 'UserFilled', permission: 'roles:view' },
+          },
+          {
+            path: 'permission',
+            name: 'SystemPermission',
+            component: () => import('@/views/system/permission/index.vue'),
+            meta: { title: '权限管理', icon: 'Key', permission: 'permissions:view' },
+          },
+          {
+            path: 'dict',
+            name: 'SystemDict',
+            component: () => import('@/views/system/dict/index.vue'),
+            meta: { title: '字典管理', icon: 'Collection', permission: 'dict:view' },
+          },
+          {
+            path: 'log',
+            name: 'SystemLog',
+            component: () => import('@/views/system/log/index.vue'),
+            meta: { title: '操作日志', icon: 'Document', permission: 'logs:view' },
+          },
+          {
+            path: 'demo',
+            name: 'SystemDemo',
+            component: () => import('@/views/system/demo/index.vue'),
+            meta: { title: '演示配置', icon: 'Switch', permission: 'demo_config:view' },
+          },
         ],
       },
       // 【gen:route】

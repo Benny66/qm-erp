@@ -59,6 +59,8 @@ var dataScopeExemptResources = map[string]string{
 	"settlements": "结算单按供应商与财务操作权限控制，无行级归属维度",
 	// 报表是聚合结果，本身不含可归属的单行数据。
 	"reports": "报表为聚合统计，无行级归属维度",
+	// 演示模式是全局单例开关，无归属人/部门/仓库维度。
+	"demo_config": "演示模式是全局单例开关，无行级归属维度",
 }
 
 var (

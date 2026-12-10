@@ -34,6 +34,7 @@ func setupTestDB(t *testing.T) {
 		&models.DataScopeRuleWarehouse{},
 		&models.Role{},
 		&models.User{},
+		&models.SystemSetting{},
 		&models.UserRole{},
 		&models.Permission{},
 		&models.RolePermission{},

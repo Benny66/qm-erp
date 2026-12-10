@@ -13,9 +13,42 @@
 //     steps[].permission 可选；不满足则跳过该步且不计入进度总数。
 //
 // 增加引导不需要改引擎：页面加 data-tour → 这里加一条步骤 → 跑 make smoke-guide 校验。
-export const GUIDE_VERSION = 2
+export const GUIDE_VERSION = 3
 
 export const GUIDE_FLOWS = [
+  {
+    key: 'dashboard',
+    title: '仪表盘怎么看',
+    desc: '今日收购、待办事项、库存概览与异常提示',
+    permission: 'reports:view',
+    auto: true,
+    steps: [
+      {
+        route: '/dashboard',
+        target: 'dash-kpis',
+        title: '先看今天的经营盘子',
+        desc: '今日收购单、净重、金额与拒收率一眼看完；数字异常时再进收购单核对明细。',
+        placement: 'bottom',
+        permission: 'reports:view',
+      },
+      {
+        route: '/dashboard',
+        target: 'dash-todo',
+        title: '待办直接点进去处理',
+        desc: '待审价格表、大额收购与待审结算都从这里进入；数字是当前待处理条数。',
+        placement: 'left',
+        permission: 'reports:view',
+      },
+      {
+        route: '/dashboard',
+        target: 'dash-inventory',
+        title: '库存概览看结构',
+        desc: '按物料类别看库存量与批次数；过期批次会单独提示，先处理风险再排产。',
+        placement: 'top',
+        permission: 'reports:view',
+      },
+    ],
+  },
   {
     key: 'system-user',
     title: '用户管理怎么用',
@@ -83,6 +116,39 @@ export const GUIDE_FLOWS = [
     ],
   },
   {
+    key: 'purchase-settlement',
+    title: '收购结算怎么付',
+    desc: '筛未结清、批量结算、审核后付款并留凭证',
+    permission: 'settlements:view',
+    auto: true,
+    steps: [
+      {
+        route: '/purchase/settlement',
+        target: 'settlement-filters',
+        title: '先筛出要结的供应商',
+        desc: '按供应商、结算状态与日期收窄；新单从未结算或部分结算开始。',
+        placement: 'bottom',
+        permission: 'settlements:view',
+      },
+      {
+        route: '/purchase/settlement',
+        target: 'settlement-create',
+        title: '同供应商合并结算',
+        desc: '选供应商后勾选未结算收购单，系统带出金额与已付/未付；防重复结算由后端校验。',
+        placement: 'bottom',
+        permission: 'settlements:create',
+      },
+      {
+        route: '/purchase/settlement',
+        target: 'settlement-table',
+        title: '审核后才能付款',
+        desc: '先审核再付款；部分付款会回写未付金额，付款凭证可在详情里上传。',
+        placement: 'top',
+        permission: 'settlements:view',
+      },
+    ],
+  },
+  {
     key: 'pool-board',
     title: '池位看板怎么用',
     desc: '看池位占用、入池、异常预警与出池状态',
@@ -145,6 +211,39 @@ export const GUIDE_FLOWS = [
         desc: '每道工序填投入/产出/损耗原因；末道关键工序自动发起过程检验，合格后才能入库。',
         placement: 'top',
         permission: 'production_orders:report',
+      },
+    ],
+  },
+  {
+    key: 'production-inbound',
+    title: '入库单怎么确认',
+    desc: '梅坯/辅料入库、来源工单与池批次追溯',
+    permission: 'inbound_orders:view',
+    auto: true,
+    steps: [
+      {
+        route: '/production/inbound',
+        target: 'inbound-filters',
+        title: '先按类型与状态查',
+        desc: '梅坯与辅料包材分开看；草稿可继续编辑，已入库只读并可追溯来源。',
+        placement: 'bottom',
+        permission: 'inbound_orders:view',
+      },
+      {
+        route: '/production/inbound',
+        target: 'inbound-create',
+        title: '新建入库单',
+        desc: '选类型、仓库与来源工单/池批次，再填物料、数量与袋数；保存后仍是草稿。',
+        placement: 'bottom',
+        permission: 'inbound_orders:create',
+      },
+      {
+        route: '/production/inbound',
+        target: 'inbound-table',
+        title: '草稿确认后才算入库',
+        desc: '点「确认入库」才会生成库存与流水；已入库单据不会再显示确认按钮。',
+        placement: 'top',
+        permission: 'inbound_orders:view',
       },
     ],
   },

@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card shadow="never">
-      <div class="toolbar">
+      <div class="toolbar" data-tour="settlement-filters">
         <el-select v-model="query.supplier_id" placeholder="全部供应商" clearable filterable style="width: 180px">
           <el-option v-for="s in suppliers" :key="s.id" :label="s.name" :value="s.id" />
         </el-select>
@@ -19,10 +19,10 @@
         <el-button type="primary" @click="search">查询</el-button>
         <el-button @click="resetAll">重置</el-button>
         <div class="spacer" />
-        <el-button v-permission="'settlements:create'" type="primary" @click="openCreate">新建结算</el-button>
+        <el-button v-permission="'settlements:create'" data-tour="settlement-create" type="primary" @click="openCreate">新建结算</el-button>
       </div>
 
-      <el-table :data="list" v-loading="loading" border>
+      <el-table :data="list" v-loading="loading" border data-tour="settlement-table">
         <el-table-column prop="serial_no" label="结算单号" width="160" />
         <el-table-column label="结算日期" width="120">
           <template #default="{ row }">{{ String(row.created_at || '').slice(0, 10) }}</template>

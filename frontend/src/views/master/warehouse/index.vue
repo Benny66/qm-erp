@@ -86,7 +86,7 @@
           <el-table-column prop="name" label="名称" />
           <el-table-column label="操作" width="90">
             <template #default="{ row }">
-              <el-button v-permission="'warehouses:edit'" size="small" type="danger" @click="removeLocation(row)">删除</el-button>
+              <el-button v-permission="'warehouses:edit'" data-demo-delete="true" size="small" type="danger" @click="removeLocation(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>

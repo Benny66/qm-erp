@@ -92,6 +92,9 @@ func ChangePassword(userID uint, oldPassword, newPassword string) error {
 	if err := database.DB.First(&user, userID).Error; err != nil {
 		return errors.New("用户不存在")
 	}
+	if IsDemoMode() && IsAdministrator(userID) {
+		return errors.New("演示模式已开启：不能修改管理员密码")
+	}
 
 	if !utils.CheckPassword(oldPassword, user.Password) {
 		return errors.New("原密码错误")
