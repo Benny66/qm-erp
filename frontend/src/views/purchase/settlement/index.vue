@@ -55,7 +55,7 @@
               v-if="row.audit_status !== '已审核'"
               v-permission="'settlements:audit'"
               size="small"
-              type="warning"
+              type="primary"
               @click="handleAudit(row)"
             >
               审核
@@ -180,7 +180,7 @@
           <el-button
             v-if="detail.settlement?.audit_status !== '已审核'"
             v-permission="'settlements:audit'"
-            type="warning"
+            type="primary"
             @click="handleAudit(detail.settlement)"
           >
             审核

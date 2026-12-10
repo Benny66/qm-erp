@@ -16,3 +16,12 @@ body {
     'Microsoft YaHei', sans-serif;
   background-color: #f7f8fa;
 }
+
+/* Vant 主色统一跟随品牌色（logo 提取结果）。
+   必须放在 :root 并用 !important：Vant 各组件在自己的 :root 里把主色派生为
+   --van-button-primary-background / --van-tabbar-item-active-color 等变量，
+   若只在 body 上覆盖 --van-primary-color，这些派生值仍会停留在 Vant 默认蓝。 */
+:root {
+  --van-primary-color: var(--brand-from, #3c7b63) !important;
+  --van-blue: var(--brand-from, #3c7b63) !important;
+}

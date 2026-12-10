@@ -20,9 +20,9 @@
           <template #default="{ row }">
             <el-button size="small" @click="openDetail(row)">详情</el-button>
             <el-button v-if="row.status === '草稿'" v-permission="'production_orders:edit'" size="small" type="primary" @click="changeStatus(row, '已下达')">下达</el-button>
-            <el-button v-if="['已下达','领料中'].includes(row.status)" v-permission="'production_orders:issue'" size="small" type="warning" @click="issue(row)">领料</el-button>
+            <el-button v-if="['已下达','领料中'].includes(row.status)" v-permission="'production_orders:issue'" size="small" type="primary" @click="issue(row)">领料</el-button>
             <el-button v-if="['领料中','加工中'].includes(row.status)" v-permission="'production_orders:report'" size="small" @click="openReport(row)">报工</el-button>
-            <el-button v-if="row.status === '已完工待检'" v-permission="'inbound_orders:create'" size="small" type="success" @click="inbound(row)">入库</el-button>
+            <el-button v-if="row.status === '已完工待检'" v-permission="'inbound_orders:create'" size="small" type="primary" @click="inbound(row)">入库</el-button>
           </template>
         </el-table-column>
       </el-table>

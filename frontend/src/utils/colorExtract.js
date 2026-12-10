@@ -10,11 +10,11 @@
 const WHITE = '#ffffff'
 const BLACK = '#000000'
 
-// 回退主题色：无 logo 或提取失败时的期望呈现。
+// 回退主题色：无 logo 或提取失败时的期望呈现（与品牌 logo 同色系）。
 // 注意：这两个常量是「回退应该长什么样」的单一真相，回退本身并不靠注入它们实现——
 // 见 clearThemeVars 的说明：回退 = 不注入，由各端 CSS 的 var() fallback 兜底。
-export const DEFAULT_PRIMARY = '#1f6feb'
-export const DEFAULT_BRAND_TO = '#0d3b8c'
+export const DEFAULT_PRIMARY = '#3c7b63'
+export const DEFAULT_BRAND_TO = '#2a5645'
 
 // 采样尺寸：64×64 = 4096 像素，遍历 < 1ms，用户无感（design D2）
 const SAMPLE_SIZE = 64
@@ -288,10 +288,9 @@ export function applyThemeVars(vars) {
 /**
  * 清除已注入的主题变量，回到「未注入」状态——这是回退路径的实现方式。
  *
- * 为什么不注入一组默认值：桌面端与移动端登录页的渐变起点本来就不同色
- * （#1f6feb vs #1989fa）。若回退时统一注入 #1f6feb，移动端会在「无 logo」
- * 这一默认配置下发生视觉变化，proposal 的「无破坏性 / 零配置开箱即用」就不成立。
- * 清干净后由各端 CSS 的 var(--x, 默认值) fallback 兜底，回退结果与现状逐像素一致。
+ * 为什么不注入一组默认值：三端现在用同一组品牌绿兜底（见各端 global.css），
+ * 注入反而会与 CSS 默认值重复维护。清干净后由各端 CSS 的 var(--x, 默认值)
+ * fallback 兜底，首屏和「无 logo」状态都能保持一致。
  *
  * 键集合从 deriveThemeVars 现取，避免另维护一份常量清单而与之漂移。
  */

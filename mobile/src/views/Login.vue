@@ -152,11 +152,11 @@ onMounted(() => {
   padding: 24px;
   overflow: hidden;
   /* 无背景图时的兜底：渐变（scrim 仅在有图时叠加）。
-     色源取注入到 :root 的品牌变量，未注入时回退移动端现有的 #1989fa → #0d3b8c。 */
+     色源取注入到 :root 的品牌变量，未注入时回退品牌绿 #3c7b63 → #2a5645。 */
   background: linear-gradient(
     135deg,
-    var(--brand-from, #1989fa) 0%,
-    var(--brand-to, #0d3b8c) 100%
+    var(--brand-from, #3c7b63) 0%,
+    var(--brand-to, #2a5645) 100%
   );
 }
 

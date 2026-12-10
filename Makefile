@@ -1,7 +1,7 @@
 # Base 脚手架统一入口：AI 只需记住 make <target>，无需记忆零散脚本路径。
 # 目标：test / lint / smoke / gen / build / dev
 
-.PHONY: test lint smoke smoke-i2 uat-i2 smoke-guide smoke-list smoke-shared smoke-report smoke-dev smoke-mobile smoke-workbench smoke-purchase smoke-approvals uat-i1 sync-shared gen init build dev dev-backend dev-frontend dev-mp build-mp
+.PHONY: test lint smoke smoke-i2 uat-i2 smoke-guide smoke-theme smoke-list smoke-shared smoke-report smoke-dev smoke-mobile smoke-workbench smoke-purchase smoke-approvals uat-i1 sync-shared gen init build dev dev-backend dev-frontend dev-mp build-mp
 
 # 后端全部测试（含 internal/guard 架构护栏）
 test:
@@ -39,6 +39,10 @@ uat-i2:
 # 引导内容表校验：frontend/src/guide/flows.js 的 route/target/permission 必须真实存在
 smoke-guide:
 	node scripts/smoke-guide.mjs
+
+# 按钮主题契约：移动端 Vant 主色跟随品牌；PC 操作按钮只保留 primary/danger，warning 仅风险动作
+smoke-theme:
+	node scripts/smoke-theme.mjs
 
 # 列表引擎校验：usePagedList 行为 + 已接入页面的脚本行数对比
 smoke-list:

@@ -81,7 +81,7 @@ onLoad(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #1989fa 0%, #0d3b8c 100%);
+  background: linear-gradient(135deg, #3c7b63 0%, #2a5645 100%);
   padding: 40rpx;
 }
 
@@ -141,5 +141,11 @@ onLoad(() => {
 .login-btn {
   width: 80%;
   border-radius: 48rpx;
+}
+
+/* uni-app / 微信原生 button[type=primary] 的默认主色不是品牌绿，这里显式收敛。 */
+.login-btn[type='primary'] {
+  background-color: #3c7b63 !important;
+  border-color: #3c7b63 !important;
 }
 </style>

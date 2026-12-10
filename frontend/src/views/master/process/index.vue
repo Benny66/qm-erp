@@ -41,7 +41,7 @@
             <el-button v-permission="'process_templates:view'" size="small" @click="openView(row)">查看</el-button>
             <el-button v-if="row.status === '草稿'" v-permission="'process_templates:edit'" size="small" @click="openEdit(row)">编辑</el-button>
             <el-button v-permission="'process_templates:create'" size="small" @click="handleVersion(row)">新版本</el-button>
-            <el-button v-if="row.status === '草稿'" v-permission="'process_templates:edit'" size="small" type="success" @click="handlePublish(row)">发布</el-button>
+            <el-button v-if="row.status === '草稿'" v-permission="'process_templates:edit'" size="small" type="primary" @click="handlePublish(row)">发布</el-button>
             <el-button v-if="row.status === '已生效'" v-permission="'process_templates:edit'" size="small" @click="handleDisable(row)">停用</el-button>
             <el-button v-if="row.status === '草稿' && !row.builtin" v-permission="'process_templates:delete'" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>

@@ -70,7 +70,7 @@
               v-if="row.large_weight_pending"
               v-permission="'purchase_receipts:audit'"
               size="small"
-              type="warning"
+              type="primary"
               @click="handleApproveWeight(row)"
             >
               大额审核
@@ -151,7 +151,7 @@
           <el-button
             v-if="current.large_weight_pending"
             v-permission="'purchase_receipts:audit'"
-            type="warning"
+            type="primary"
             @click="handleApproveWeight(current)"
           >
             大额审核

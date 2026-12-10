@@ -36,9 +36,9 @@
       <template #footer>
         <el-button @click="visible = false">关闭</el-button>
         <el-button v-if="editable" type="primary" @click="save">保存</el-button>
-        <el-button v-if="editable" type="success" @click="complete">提交判定</el-button>
-        <el-button v-if="detail && ['合格','不合格'].includes(detail.inspection.status)" v-permission="'qc_inspections:approve'" type="warning" @click="approve(false)">复核</el-button>
-        <el-button v-if="detail && detail.inspection.status === '不合格'" v-permission="'qc_inspections:approve'" type="danger" @click="approve(true)">让步接收</el-button>
+        <el-button v-if="editable" type="primary" @click="complete">提交判定</el-button>
+        <el-button v-if="detail && ['合格','不合格'].includes(detail.inspection.status)" v-permission="'qc_inspections:approve'" type="primary" @click="approve(false)">复核</el-button>
+        <el-button v-if="detail && detail.inspection.status === '不合格'" v-permission="'qc_inspections:approve'" type="warning" @click="approve(true)">让步接收</el-button>
       </template>
     </el-dialog>
   </div>

@@ -47,13 +47,13 @@ defineEmits(['action'])
   text-align: center;
   border-radius: 14px;
   font-size: 22px;
-  color: #1989fa;
-  background: #ecf5ff;
+  color: var(--brand-from, #3c7b63);
+  background: var(--el-color-primary-light-9, #ecf2ef);
 }
 /* 主操作（开单 / 新增）：实心色块，视觉上一眼能抓住 */
 .action-icon.primary {
   color: #fff;
-  background: #1989fa;
+  background: var(--brand-from, #3c7b63);
 }
 .action-title {
   font-size: 12px;

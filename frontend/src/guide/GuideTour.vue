@@ -229,7 +229,7 @@ onBeforeUnmount(() => {
   position: absolute;
   border-radius: 8px;
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
-  outline: 2px solid var(--el-color-primary, #409eff);
+  outline: 2px solid var(--el-color-primary, #3c7b63);
   outline-offset: 2px;
   pointer-events: none;
   transition: left 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease;
@@ -276,8 +276,8 @@ onBeforeUnmount(() => {
 .guide-progress {
   flex: none;
   font-size: 12px;
-  color: var(--el-color-primary, #409eff);
-  background: var(--el-color-primary-light-9, #ecf5ff);
+  color: var(--el-color-primary, #3c7b63);
+  background: var(--el-color-primary-light-9, #ecf2ef);
   border-radius: 10px;
   padding: 1px 8px;
 }

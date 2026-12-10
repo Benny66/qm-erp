@@ -300,7 +300,7 @@ flush(syncReceipts).then((r) => {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #1989fa;
+  background: var(--brand-from, #3c7b63);
   color: #fff;
   font-size: 12px;
   display: inline-flex;

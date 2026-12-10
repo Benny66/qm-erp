@@ -465,6 +465,6 @@ onMounted(() => {
 }
 
 :deep(.current-type-row) {
-  background-color: #ecf5ff !important;
+  background-color: var(--el-color-primary-light-9, #ecf2ef) !important;
 }
 </style>

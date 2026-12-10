@@ -23,3 +23,20 @@ a {
   text-decoration: none;
   color: inherit;
 }
+
+/* 品牌色兜底：首屏在 logo 取色完成前也必须是品牌绿，避免先闪一下 Element 默认蓝。
+   logo 提取成功后由 colorExtract 在 :root 写入同族变量覆盖；无 logo/提取失败时
+   清除内联变量后仍回到这组值。 */
+:root {
+  --el-color-primary: #3c7b63;
+  --el-color-primary-light-3: #77a392;
+  --el-color-primary-light-5: #9ebdb1;
+  --el-color-primary-light-7: #c5d7d0;
+  --el-color-primary-light-8: #d8e5e0;
+  --el-color-primary-light-9: #ecf2ef;
+  --el-color-primary-dark-2: #30624f;
+  --brand-from: #3c7b63;
+  --brand-to: #2a5645;
+  --brand-scrim-from: rgba(60, 123, 99, 0.72);
+  --brand-scrim-to: rgba(42, 86, 69, 0.85);
+}

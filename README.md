@@ -156,9 +156,10 @@ make uat-i1            # UAT-01：200 单开单/验收、结算对账、审计�
 make smoke-i2          # I-2：入池 → 池检 → 异常拦截 → 出池 → 工单 → 领料 → 报工 → 入库
 make uat-i2            # I-2：一池多批 / 一批多池占比与出池追溯
 make smoke-mobile      # 移动端页面、工作台配置与权限码
+make smoke-theme       # 按钮/主题契约：Vant 跟随品牌色、PC 操作色统一
 ```
 
-2026-12-09 最近一次结果：`go test ./...`、`make lint`、PC/移动端构建、I-1 回归、`uat-i2`、`smoke-i2` 全部通过。验收证据：
+2026-12-10 最近一次结果：`make lint`、PC/移动端构建、`make smoke-theme`、`make smoke-guide` 全部通过；2026-12-09 的 `go test ./...`、I-1 回归、`uat-i2`、`smoke-i2` 同样通过。验收证据：
 
 - [`docs/验收记录-I-1.md`](docs/验收记录-I-1.md) · [`docs/验收截图-i1-gap-closure/`](docs/验收截图-i1-gap-closure/)
 - [`docs/验收记录-I-2.md`](docs/验收记录-I-2.md) · [`docs/验收截图-i2-pool-production/`](docs/验收截图-i2-pool-production/)

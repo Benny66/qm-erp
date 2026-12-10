@@ -137,7 +137,7 @@ onActivated(loadSummary)
 }
 .hero {
   padding: 20px 16px 24px;
-  background: linear-gradient(135deg, #1989fa, #3f6ef5);
+  background: linear-gradient(135deg, var(--brand-from, #3c7b63), var(--brand-to, #2a5645));
   background-size: cover;
   background-position: center;
   color: #fff;

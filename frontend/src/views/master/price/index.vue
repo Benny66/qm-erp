@@ -28,7 +28,7 @@
             <el-button v-permission="'purchase_prices:view'" size="small" @click="openDetail(row)">查看</el-button>
             <el-button v-if="row.status === '草稿'" v-permission="'purchase_prices:edit'" size="small" @click="openEdit(row)">编辑</el-button>
             <el-button v-if="row.status === '草稿'" v-permission="'purchase_prices:edit'" size="small" @click="handleSubmit(row)">提交</el-button>
-            <el-button v-if="row.status === '待审核'" v-permission="'purchase_prices:audit'" size="small" type="success" @click="handleApprove(row)">审批</el-button>
+            <el-button v-if="row.status === '待审核'" v-permission="'purchase_prices:audit'" size="small" type="primary" @click="handleApprove(row)">审批</el-button>
             <el-button v-if="row.status === '已生效'" v-permission="'purchase_prices:audit'" size="small" @click="handleVoid(row)">作废</el-button>
             <el-button v-if="row.status !== '已生效'" v-permission="'purchase_prices:delete'" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
